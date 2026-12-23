@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.0</title>
+  <title>PVD Live Stock V1.1</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -27,6 +27,9 @@
       --blue: #0284c7;
       --blue-soft: #f0f9ff;
       --blue-border: #bae6fd;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
       --amber: #f59e0b;
       --amber-soft: #fffbeb;
       --amber-text: #92400e;
@@ -49,6 +52,9 @@
       --blue: #38bdf8;
       --blue-soft: #082f49;
       --blue-border: #0369a1;
+      --purple: #c4b5fd;
+      --purple-soft: #2e1065;
+      --purple-border: #6d28d9;
       --amber: #fbbf24;
       --amber-soft: #451a03;
       --amber-text: #fde68a;
@@ -206,6 +212,13 @@
       padding: 6px 10px;
       font-size: 12px;
     }
+    .btn-sm-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple-border);
+      padding: 6px 9px;
+      font-size: 11px;
+    }
     .btn-icon {
       width: 34px; height: 34px;
       background: var(--surface-alt);
@@ -221,6 +234,14 @@
     }
     .btn-primary {
       background: var(--primary);
+      color: #fff;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      width: 100%;
+    }
+    .btn-purple {
+      background: #7c3aed;
       color: #fff;
       padding: 11px 14px;
       font-size: 13px;
@@ -380,7 +401,7 @@
       border-radius: 12px;
       padding: 8px 11px;
       text-align: left;
-      min-width: 106px;
+      min-width: 108px;
       color: var(--text);
     }
     .art-chip.active {
@@ -428,6 +449,10 @@
       border-color: rgba(245, 158, 11, 0.6);
       background: var(--amber-soft);
     }
+    .lot-card.special-hold {
+      border: 1.5px solid var(--purple);
+      background: var(--purple-soft);
+    }
     .lot-card-top {
       display: flex;
       justify-content: space-between;
@@ -455,6 +480,18 @@
     .pill-baki2026 { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245,158,11,0.45); }
     .pill-pelarasan { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245,158,11,0.45); }
     .pill-keluar { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill-special { background: #7c3aed; color: #fff; }
+
+    .special-note-bar {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px dashed var(--purple-border);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+    }
 
     .lot-no-big {
       font-size: 19px;
@@ -478,6 +515,10 @@
       background: var(--surface);
       border-color: rgba(245, 158, 11, 0.55);
     }
+    .lot-card.special-hold .lot-bal-box {
+      background: var(--surface);
+      border-color: var(--purple-border);
+    }
     .lot-bal-label {
       font-size: 9.5px;
       font-weight: 800;
@@ -485,6 +526,7 @@
       text-transform: uppercase;
     }
     .lot-card.zero-bal .lot-bal-label { color: var(--amber-text); }
+    .lot-card.special-hold .lot-bal-label { color: var(--purple); }
     .lot-bal-num {
       font-size: 20px;
       font-weight: 900;
@@ -493,6 +535,7 @@
       margin-top: 1px;
     }
     .lot-card.zero-bal .lot-bal-num { color: var(--amber-text); }
+    .lot-card.special-hold .lot-bal-num { color: var(--purple); }
 
     .lot-meta-line {
       font-size: 11px;
@@ -515,6 +558,7 @@
       transition: width 0.25s ease;
     }
     .lot-card.zero-bal .lot-bar-fill { background: var(--amber); }
+    .lot-card.special-hold .lot-bar-fill { background: #7c3aed; }
 
     .lot-footer-row {
       margin-top: 9px;
@@ -535,7 +579,8 @@
     .lot-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     /* SEGMENTED TABS */
@@ -547,7 +592,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 4px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .seg-bar.three { grid-template-columns: repeat(3, 1fr); }
     .seg-btn {
@@ -563,10 +608,8 @@
       color: #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.12);
     }
-    .seg-btn.active.amber {
-      background: #d97706;
-      color: #fff;
-    }
+    .seg-btn.active.amber { background: #d97706; color: #fff; }
+    .seg-btn.active.blue { background: #0284c7; color: #fff; }
 
     /* FORM & QUICK QTY BUTTONS */
     .form-grid-2 {
@@ -613,6 +656,71 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    /* FIFO ALLOCATION PREVIEW */
+    .fifo-plan-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .fifo-plan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .fifo-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .fifo-row:last-child { margin-bottom: 0; }
+    .fifo-step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fifo-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .fifo-skipped-bar {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--purple-soft);
+      border: 1px dashed var(--purple-border);
+      color: var(--purple);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
     }
 
     /* CART / DRAFT LIST */
@@ -763,6 +871,11 @@
       border-color: var(--primary-border);
       color: var(--primary);
     }
+    .staff-status-box.purple {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple);
+    }
     .staff-status-box.err {
       background: rgba(225, 29, 72, 0.1);
       border-color: rgba(225, 29, 72, 0.35);
@@ -810,7 +923,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.0</div>
+          <div class="logo-badge">V1.1</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -873,7 +986,8 @@
         </div>
         <select id="filterLiveSelect" onchange="renderLiveTab()" style="font-weight:700; flex-shrink:0;">
           <option value="all">Semua Aktif</option>
-          <option value="has_stock">Ada Baki (&gt;0)</option>
+          <option value="fifo_ready">Sedia FIFO</option>
+          <option value="special">🔒 Special / Hold</option>
           <option value="zero">Sedia Tutup (0)</option>
           <option value="AKTIF">Incoming: AKTIF</option>
           <option value="ARKIB">Incoming: ARKIB</option>
@@ -884,17 +998,24 @@
       <div id="liveLotsContainer"></div>
     </section>
 
-    <!-- ==================== TAB 2: REKOD PENGELUARAN (OUTGOING) ==================== -->
+    <!-- ==================== TAB 2: REKOD PENGELUARAN (AUTO-FIFO & MANUAL) ==================== -->
     <section id="tab-out" class="hidden">
       <div class="card">
         <h2 style="margin:0 0 4px; font-size:15px;">Rekod Pengeluaran / Tolak Stok Roll</h2>
-        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">
-          Tolak kuantiti roll mengikut No. Lot (Roll A7 sudah termasuk dalam jumlah keseluruhan).
+        <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
+          Guna <b>Auto-FIFO</b> untuk pecah lot automatik (No. Lot menaik, langkau lot Special), atau <b>Manual</b> untuk pilih 1 lot tertentu.
         </p>
 
+        <!-- JENIS TRANSAKSI -->
         <div class="seg-bar">
           <button type="button" id="btnJenisKeluar" class="seg-btn active" onclick="setOutgoingJenis('KELUAR')">📤 Pengeluaran (DO)</button>
           <button type="button" id="btnJenisPelarasan" class="seg-btn" onclick="setOutgoingJenis('PELARASAN')">🛠️ Pelarasan Stok Lama</button>
+        </div>
+
+        <!-- MOD PEMILIHAN LOT -->
+        <div class="seg-bar">
+          <button type="button" id="btnModeFifo" class="seg-btn active blue" onclick="setOutgoingMode('fifo')">⚡ Auto-FIFO (Menaik)</button>
+          <button type="button" id="btnModeManual" class="seg-btn" onclick="setOutgoingMode('manual')">🎯 Manual (1 Lot)</button>
         </div>
 
         <div class="form-grid-2">
@@ -908,40 +1029,83 @@
           </div>
         </div>
 
-        <div style="margin-bottom:10px;">
-          <label class="field-label">Tapis &amp; Pilih No. Lot (Berbaki &gt; 0)</label>
-          <div class="search-wrap" style="margin-bottom:6px;">
-            <span class="search-icon">🔍</span>
-            <input id="outLotFilterInput" type="text" oninput="populateOutLotDropdown()" placeholder="Taip No. Lot / Article / Location..." />
+        <!-- ===== PANEL A: AUTO-FIFO ===== -->
+        <div id="outModeFifoPanel">
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Pilih Article &amp; Spesifikasi (Item Master)</label>
+            <select id="fifoSpecSelect" onchange="onFifoSpecChanged()" style="width:100%; font-weight:700;"></select>
           </div>
-          <select id="outLotSelect" onchange="onOutLotSelected()" style="width:100%; font-weight:700;"></select>
-        </div>
 
-        <div id="outSelectedLotPreview" class="selected-lot-preview hidden"></div>
+          <div id="fifoSpecInfoBox" class="selected-lot-preview hidden"></div>
 
-        <div style="margin-bottom:10px;">
-          <label class="field-label">Kuantiti Roll Keluar</label>
-          <input id="outQtyInput" type="number" inputmode="numeric" min="1" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
-          <div class="quick-qty-row">
-            <button type="button" class="qty-pill" onclick="addQuickQty(22)">+22 (1 Pallet)</button>
-            <button type="button" class="qty-pill" onclick="addQuickQty(44)">+44 (2 Pallet)</button>
-            <button type="button" class="qty-pill" onclick="addQuickQty(88)">+88 (4 Pallet)</button>
-            <button type="button" class="qty-pill max" onclick="setMaxAvailableQty()">Semua Baki</button>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Jumlah Roll Keseluruhan Untuk DO Ini</label>
+            <input id="fifoQtyInput" type="number" inputmode="numeric" min="1" oninput="renderFifoAllocationPreview()" placeholder="Contoh: 440" class="mono" style="width:100%; font-size:17px; font-weight:900;" />
+            <div class="quick-qty-row">
+              <button type="button" class="qty-pill" onclick="addFifoQuickQty(22)">+22</button>
+              <button type="button" class="qty-pill" onclick="addFifoQuickQty(44)">+44</button>
+              <button type="button" class="qty-pill" onclick="addFifoQuickQty(88)">+88</button>
+              <button type="button" class="qty-pill" onclick="addFifoQuickQty(220)">+220</button>
+              <button type="button" class="qty-pill" onclick="addFifoQuickQty(440)">+440</button>
+              <button type="button" class="qty-pill max" onclick="setFifoMaxQty()">Semua FIFO</button>
+            </div>
+          </div>
+
+          <!-- CADANGAN PECAHAN LOT FIFO -->
+          <div id="fifoPlanContainer" class="fifo-plan-box hidden"></div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label">Catatan (Pilihan)</label>
+            <input id="fifoNoteInput" type="text" placeholder="Contoh: Loading Kontena 40FT" style="width:100%;" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" id="btnFifoAddDraft" class="btn-secondary" style="font-weight:800; border-color:var(--primary-border); color:var(--primary);" onclick="addFifoPlanToDraft()">
+              + Masuk Draf DO
+            </button>
+            <button type="button" id="btnFifoSubmitNow" class="btn-danger" onclick="submitFifoPlanNow()">
+              ⚡ Sahkan &amp; Tolak FIFO
+            </button>
           </div>
         </div>
 
-        <div style="margin-bottom:12px;">
-          <label class="field-label">Catatan (Pilihan)</label>
-          <input id="outNoteInput" type="text" placeholder="Contoh: Loading Kontena 40FT / Pelarasan Dis 2026" style="width:100%;" />
-        </div>
+        <!-- ===== PANEL B: MANUAL (1 LOT / LOT SPECIAL) ===== -->
+        <div id="outModeManualPanel" class="hidden">
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Tapis &amp; Pilih No. Lot (Termasuk Lot Special)</label>
+            <div class="search-wrap" style="margin-bottom:6px;">
+              <span class="search-icon">🔍</span>
+              <input id="outLotFilterInput" type="text" oninput="populateOutLotDropdown()" placeholder="Taip No. Lot / Article / Location..." />
+            </div>
+            <select id="outLotSelect" onchange="onOutLotSelected()" style="width:100%; font-weight:700;"></select>
+          </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn-secondary" style="font-weight:800; border-color:var(--primary-border); color:var(--primary);" onclick="addCurrentToDraftCart()">
-            + Tambah ke Senarai DO
-          </button>
-          <button type="button" id="btnSubmitDirectOut" class="btn-danger" onclick="submitSingleOutgoingNow()">
-            ✓ Tolak Sekarang
-          </button>
+          <div id="outSelectedLotPreview" class="selected-lot-preview hidden"></div>
+
+          <div style="margin-bottom:10px;">
+            <label class="field-label">Kuantiti Roll Keluar</label>
+            <input id="outQtyInput" type="number" inputmode="numeric" min="1" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
+            <div class="quick-qty-row">
+              <button type="button" class="qty-pill" onclick="addQuickQty(22)">+22 (1 Pallet)</button>
+              <button type="button" class="qty-pill" onclick="addQuickQty(44)">+44 (2 Pallet)</button>
+              <button type="button" class="qty-pill" onclick="addQuickQty(88)">+88 (4 Pallet)</button>
+              <button type="button" class="qty-pill max" onclick="setMaxAvailableQty()">Semua Baki</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label">Catatan (Pilihan)</label>
+            <input id="outNoteInput" type="text" placeholder="Contoh: Lot Special Customer / Pelarasan Dis 2026" style="width:100%;" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-secondary" style="font-weight:800; border-color:var(--primary-border); color:var(--primary);" onclick="addCurrentToDraftCart()">
+              + Masuk Draf DO
+            </button>
+            <button type="button" id="btnSubmitDirectOut" class="btn-danger" onclick="submitSingleOutgoingNow()">
+              ✓ Tolak Sekarang
+            </button>
+          </div>
         </div>
       </div>
 
@@ -949,7 +1113,7 @@
       <div id="draftCartCard" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0; font-size:14px; font-weight:800;">Senarai Draf DO (<span id="draftCartCount">0</span> lot)</h3>
+            <h3 style="margin:0; font-size:14px; font-weight:800;">Senarai Draf DO (<span id="draftCartCount">0</span> baris)</h3>
             <div style="font-size:11px; color:var(--text-muted);">Jumlah Roll: <b id="draftCartTotalQty" class="mono">0</b> roll</div>
           </div>
           <button type="button" class="btn-secondary" style="width:auto; padding:6px 10px; font-size:11px; color:var(--danger);" onclick="clearDraftCart()">Kosongkan</button>
@@ -1008,7 +1172,7 @@
         <div class="card">
           <h2 style="margin:0 0 4px; font-size:15px;">Sambungan Google Sheets (`PVD_Live_Stock`)</h2>
           <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
-            Web App URL bagi workbook <b>PVD_Live_Stock</b>. Data masuk ditarik secara automatik daripada tab <code>Stok_Masuk_PVD</code>.
+            Web App URL bagi workbook <b>PVD_Live_Stock</b>. Data masuk ditarik automatik daripada <code>Stok_Masuk_PVD</code> dan status <b>Special / Hold</b> diselaraskan ke semua staf.
           </p>
           <input id="sheetWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; font-size:12px; margin-bottom:8px;" />
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
@@ -1022,12 +1186,12 @@
               <b id="healthActiveLots" class="mono">0 lot</b>
             </div>
             <div class="health-pill">
-              <span style="color:var(--text-muted);">Lot Ditutup (Arkib)</span>
-              <b id="healthClosedLots" class="mono">0 lot</b>
+              <span style="color:var(--text-muted);">Lot 🔒 Special / Hold</span>
+              <b id="healthSpecialLots" class="mono" style="color:var(--purple);">0 lot</b>
             </div>
             <div class="health-pill">
-              <span style="color:var(--text-muted);">Baris Log_Keluar Aktif</span>
-              <b id="healthActiveLogs" class="mono">0 baris</b>
+              <span style="color:var(--text-muted);">Lot Ditutup (Arkib)</span>
+              <b id="healthClosedLots" class="mono">0 lot</b>
             </div>
             <div class="health-pill">
               <span style="color:var(--text-muted);">Giliran Offline Tertunda</span>
@@ -1094,6 +1258,29 @@
         <button type="button" id="btnLogoutStaff" class="btn-secondary hidden" style="color:var(--danger);" onclick="logoutStaff()">
           🚪 Log Keluar Staff
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TOGGLE SPECIAL / HOLD LOT -->
+  <div id="specialLotModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="specialLotModalTitle">🔒 Tandakan Lot Special / Hold</h3>
+        <button type="button" class="btn-icon" onclick="closeSpecialLotModal()">✕</button>
+      </div>
+      <div id="specialLotInfoBox" class="staff-status-box purple" style="line-height:1.5;"></div>
+      <p id="specialLotDesc" style="margin:0 0 10px; font-size:12px; color:var(--text-muted); line-height:1.4;">
+        Lot yang ditandakan <b>Special / Hold</b> akan dilangkau secara automatik dalam <b>Auto-FIFO</b> bagi semua staf, tetapi masih boleh dikeluarkan secara <b>Manual</b>.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">Sebab / Catatan Special (Pilihan)</label>
+        <input id="specialLotNoteInput" type="text" placeholder="Contoh: Reserve Customer ABC / Export / QC Hold" style="width:100%;" />
+      </div>
+      <div id="specialLotActionRow" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="btnRemoveSpecialHold" class="btn-secondary hidden" onclick="submitSpecialLotChange(false)">🔓 Buka Hold</button>
+        <button type="button" id="btnCancelSpecialHold" class="btn-secondary" onclick="closeSpecialLotModal()">Batal</button>
+        <button type="button" id="btnSaveSpecialHold" class="btn-purple" onclick="submitSpecialLotChange(true)">🔒 Simpan Special</button>
       </div>
     </div>
   </div>
@@ -1167,13 +1354,14 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.0';
-    const STORAGE_KEY = 'pvd_live_stock_v1_0';
+    const APP_VERSION = 'V1.1';
+    const STORAGE_KEY = 'pvd_live_stock_v1_1';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
 
     // ==========================================
-    // UTILITI KESELAMATAN & FEEDBACK
+    // UTILITI KESELAMATAN & SUSUNAN FIFO MENAIK
     // ==========================================
     function escapeHtml(val) {
       return String(val === undefined || val === null ? '' : val)
@@ -1182,6 +1370,10 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function compareLotNoAsc(a, b) {
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
     }
 
     function showErrorBanner(msg) {
@@ -1289,6 +1481,8 @@
         stats: {
           activeLotsCount: 0,
           closedLotsCount: 0,
+          specialLotsCount: 0,
+          specialBalance: 0,
           activeOutRows: 0,
           totalInActive: 0,
           totalOutActive: 0,
@@ -1301,7 +1495,16 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+            const legacy = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+            if (legacy) {
+              raw = legacy;
+              break;
+            }
+          }
+        }
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
         const base = createInitialState();
@@ -1326,8 +1529,12 @@
     let currentHistSubTab = 'logs';
     let selectedArticleFilter = 'ALL';
     let currentOutgoingJenis = 'KELUAR';
+    let currentOutgoingMode = 'fifo';
+    let fifoTempSkippedLots = [];
+    let currentFifoPlan = null;
     let editingTxId = null;
     let closingLotNo = null;
+    let specialModalLotNo = null;
     let isQueueRunning = false;
     let toastTimer = null;
 
@@ -1447,6 +1654,7 @@
       state.articleSummary = [];
       state.draftCart = [];
       state.offlineQueue = [];
+      fifoTempSkippedLots = [];
       saveState();
       updateStaffHeaderUI();
       renderAll();
@@ -1540,7 +1748,11 @@
 
     function applyServerSnapshot(data) {
       if (!data) return;
-      if (Array.isArray(data.activeLots)) state.activeLots = data.activeLots;
+      if (Array.isArray(data.activeLots)) {
+        state.activeLots = data.activeLots.slice().sort(function(a, b) {
+          return compareLotNoAsc(a.lotNo, b.lotNo);
+        });
+      }
       if (Array.isArray(data.closedLots)) state.closedLots = data.closedLots;
       if (Array.isArray(data.recentLogs)) state.recentLogs = data.recentLogs;
       if (Array.isArray(data.articleSummary)) state.articleSummary = data.articleSummary;
@@ -1709,7 +1921,7 @@
     }
 
     // ==========================================
-    // TAB 1: LIVE BAKI STOK
+    // TAB 1: LIVE BAKI STOK + SPECIAL / HOLD
     // ==========================================
     function clearLiveSearch() {
       document.getElementById('searchLiveInput').value = '';
@@ -1729,9 +1941,8 @@
       document.getElementById('kpiTotalOut').textContent = formatNum(st.totalOutActive || 0);
 
       const hint = document.getElementById('selectedArticleHint');
-      if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula untuk semua)');
+      if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
 
-      // Article summary strip
       const strip = document.getElementById('articleSummaryStrip');
       strip.innerHTML = '';
       const stripFrag = document.createDocumentFragment();
@@ -1753,27 +1964,32 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'art-chip' + (selectedArticleFilter === a.article ? ' active' : '');
+        const specSub = (a.specialBalance > 0) ? (' • 🔒' + formatNum(a.specialBalance)) : '';
         chip.innerHTML =
           '<div class="art-chip-name">' + escapeHtml(a.article) + '</div>' +
           '<div class="art-chip-bal mono">' + formatNum(a.balance) + '</div>' +
-          '<div class="art-chip-sub">' + a.lotCount + ' lot • Keluar ' + formatNum(a.totalOut) + '</div>';
+          '<div class="art-chip-sub">' + a.lotCount + ' lot' + specSub + '</div>';
         chip.onclick = function() { selectArticleFilter(a.article); };
         stripFrag.appendChild(chip);
       });
       strip.appendChild(stripFrag);
 
-      // Filter lots
       const q = (document.getElementById('searchLiveInput').value || '').trim().toUpperCase();
       document.getElementById('clearLiveSearchBtn').classList.toggle('hidden', !q);
       const filterVal = document.getElementById('filterLiveSelect').value;
 
-      const filtered = state.activeLots.filter(function(l) {
+      const sortedLots = state.activeLots.slice().sort(function(a, b) {
+        return compareLotNoAsc(a.lotNo, b.lotNo);
+      });
+
+      const filtered = sortedLots.filter(function(l) {
         if (selectedArticleFilter !== 'ALL' && l.article !== selectedArticleFilter) return false;
-        if (filterVal === 'has_stock' && l.balance <= 0) return false;
+        if (filterVal === 'fifo_ready' && (l.balance <= 0 || l.isSpecial)) return false;
+        if (filterVal === 'special' && !l.isSpecial) return false;
         if (filterVal === 'zero' && l.balance > 0) return false;
         if ((filterVal === 'AKTIF' || filterVal === 'ARKIB' || filterVal === 'BAKI_2026') && l.statusIncoming !== filterVal) return false;
         if (q) {
-          const hay = (l.lotNo + ' ' + l.article + ' ' + l.itemMaster + ' ' + l.description + ' ' + l.location + ' ' + l.length).toUpperCase();
+          const hay = (l.lotNo + ' ' + l.article + ' ' + l.itemMaster + ' ' + l.description + ' ' + l.location + ' ' + l.length + ' ' + (l.specialNote || '')).toUpperCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -1790,6 +2006,7 @@
       const frag = document.createDocumentFragment();
       filtered.forEach(function(lot) {
         const isZero = lot.balance <= 0;
+        const isSpecial = !!lot.isSpecial;
         const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
 
         let incClass = 'pill-aktif';
@@ -1797,13 +2014,21 @@
         else if (lot.statusIncoming === 'BAKI_2026') incClass = 'pill-baki2026';
 
         const card = document.createElement('div');
-        card.className = 'lot-card' + (isZero ? ' zero-bal' : '');
+        card.className = 'lot-card' + (isZero ? ' zero-bal' : (isSpecial ? ' special-hold' : ''));
+
+        const specialNoteHtml = isSpecial
+          ? '<div class="special-note-bar">🔒 SPECIAL / HOLD (Dilangkau Auto-FIFO)' +
+              (lot.specialNote ? ' • ' + escapeHtml(lot.specialNote) : '') +
+              (lot.specialBy ? ' • ' + escapeHtml(lot.specialBy) : '') +
+            '</div>'
+          : '';
 
         card.innerHTML =
           '<div class="lot-card-top">' +
             '<div style="min-width:0; flex:1;">' +
               '<div class="lot-badges">' +
                 '<span class="pill pill-art">' + escapeHtml(lot.article) + '</span>' +
+                (isSpecial ? '<span class="pill pill-special">🔒 SPECIAL</span>' : '') +
                 '<span class="pill ' + incClass + '">' + escapeHtml(lot.statusIncoming) + '</span>' +
                 (lot.location ? '<span class="pill pill-meta mono">' + escapeHtml(lot.location) + '</span>' : '') +
                 (lot.length ? '<span class="pill pill-meta mono">' + escapeHtml(lot.length) + 'm</span>' : '') +
@@ -1813,11 +2038,12 @@
               '<div class="lot-meta-line">' + escapeHtml(lot.description) + '</div>' +
             '</div>' +
             '<div class="lot-bal-box">' +
-              '<div class="lot-bal-label">' + (isZero ? 'HABIS' : 'BAKI LIVE') + '</div>' +
+              '<div class="lot-bal-label">' + (isZero ? 'HABIS' : (isSpecial ? 'HOLD' : 'BAKI LIVE')) + '</div>' +
               '<div class="lot-bal-num mono">' + formatNum(lot.balance) + '</div>' +
               '<div style="font-size:10px; color:var(--text-muted); font-weight:700;">roll (' + pct + '%)</div>' +
             '</div>' +
           '</div>' +
+          specialNoteHtml +
           '<div class="lot-bar-wrap"><div class="lot-bar-fill" style="width:' + pct + '%;"></div></div>' +
           '<div class="lot-footer-row">' +
             '<div class="lot-io-stats">Masuk: <b class="mono">' + formatNum(lot.totalIn) + '</b> • Keluar: <b class="mono" style="color:var(--danger);">' + formatNum(lot.totalOut) + '</b></div>' +
@@ -1825,12 +2051,23 @@
           '</div>';
 
         const actionsBox = card.querySelector('[data-lot-actions]');
+
+        if (!isZero) {
+          const holdBtn = document.createElement('button');
+          holdBtn.type = 'button';
+          holdBtn.className = isSpecial ? 'btn-sm-purple' : 'btn-secondary';
+          if (!isSpecial) holdBtn.style.cssText = 'width:auto; padding:6px 8px; font-size:11px; font-weight:800;';
+          holdBtn.textContent = isSpecial ? '🔓 Hold' : '🔒 Special';
+          holdBtn.onclick = function() { openSpecialLotModal(lot.lotNo); };
+          actionsBox.appendChild(holdBtn);
+        }
+
         if (lot.totalOut > 0) {
           const logBtn = document.createElement('button');
           logBtn.type = 'button';
           logBtn.className = 'btn-secondary';
-          logBtn.style.cssText = 'width:auto; padding:6px 9px; font-size:11px; font-weight:800;';
-          logBtn.textContent = '📜 Rekod (' + (lot.txCount || 0) + ')';
+          logBtn.style.cssText = 'width:auto; padding:6px 8px; font-size:11px; font-weight:800;';
+          logBtn.textContent = '📜 (' + (lot.txCount || 0) + ')';
           logBtn.onclick = function() { openHistoryForLot(lot.lotNo); };
           actionsBox.appendChild(logBtn);
         }
@@ -1859,8 +2096,76 @@
       container.appendChild(frag);
     }
 
+    function openSpecialLotModal(lotNo) {
+      if (!requireStaff()) return;
+      const lot = state.activeLots.find(function(l) { return l.lotNo === lotNo; });
+      if (!lot) return;
+      specialModalLotNo = lotNo;
+
+      const isHold = !!lot.isSpecial;
+      document.getElementById('specialLotModalTitle').textContent = isHold ? '🔓 Urus Lot Special / Hold' : '🔒 Tandakan Lot Special / Hold';
+      document.getElementById('specialLotInfoBox').innerHTML =
+        '📦 Lot: <b class="mono">' + escapeHtml(lot.lotNo) + '</b> (' + escapeHtml(lot.article) + ')<br>' +
+        'Baki: <b>' + formatNum(lot.balance) + '</b> roll' + (lot.location ? ' • Lokasi: <b>' + escapeHtml(lot.location) + '</b>' : '') +
+        (isHold ? '<br>Status Semasa: <b>🔒 SPECIAL / HOLD</b>' : '');
+
+      document.getElementById('specialLotNoteInput').value = lot.specialNote || '';
+
+      const btnRemove = document.getElementById('btnRemoveSpecialHold');
+      const btnCancel = document.getElementById('btnCancelSpecialHold');
+      const btnSave = document.getElementById('btnSaveSpecialHold');
+      if (isHold) {
+        btnRemove.classList.remove('hidden');
+        btnCancel.classList.add('hidden');
+        btnSave.textContent = '🔒 Kemas Kini Catatan';
+      } else {
+        btnRemove.classList.add('hidden');
+        btnCancel.classList.remove('hidden');
+        btnSave.textContent = '🔒 Simpan Special';
+      }
+
+      document.getElementById('specialLotModal').classList.remove('hidden');
+    }
+
+    function closeSpecialLotModal() {
+      document.getElementById('specialLotModal').classList.add('hidden');
+      specialModalLotNo = null;
+    }
+
+    async function submitSpecialLotChange(setAsHold) {
+      if (!requireStaff() || !specialModalLotNo) return;
+      const lotNo = specialModalLotNo;
+      const note = document.getElementById('specialLotNoteInput').value.trim();
+      const btnSave = document.getElementById('btnSaveSpecialHold');
+      const btnRem = document.getElementById('btnRemoveSpecialHold');
+      btnSave.disabled = true;
+      btnRem.disabled = true;
+      setSyncStatus('syncing', 'Kemas kini Hold...');
+
+      try {
+        const data = await postActionToServer({
+          action: 'toggleLotHold',
+          lotNo: lotNo,
+          isHold: !!setAsHold,
+          note: note
+        });
+        triggerFeedback('tick');
+        closeSpecialLotModal();
+        applyServerSnapshot(data);
+        showToast(setAsHold ? ('🔒 Lot ' + lotNo + ' ditanda SPECIAL / HOLD') : ('🔓 Hold pada Lot ' + lotNo + ' dibuka (kembali ke FIFO)'));
+      } catch (err) {
+        triggerFeedback('error');
+        setSyncStatus('error');
+        showToast('Gagal kemas kini status Hold: ' + (err.message || 'Ralat'));
+      } finally {
+        btnSave.disabled = false;
+        btnRem.disabled = false;
+      }
+    }
+
     function jumpToOutgoingForLot(lotNo) {
       switchTab('out');
+      setOutgoingMode('manual');
       document.getElementById('outLotFilterInput').value = '';
       populateOutLotDropdown(lotNo);
       onOutLotSelected();
@@ -1879,7 +2184,7 @@
     }
 
     // ==========================================
-    // TAB 2: REKOD PENGELUARAN & DRAF DO
+    // TAB 2: REKOD PENGELUARAN (AUTO-FIFO & MANUAL)
     // ==========================================
     function setOutgoingJenis(jenis) {
       currentOutgoingJenis = jenis === 'PELARASAN' ? 'PELARASAN' : 'KELUAR';
@@ -1895,9 +2200,28 @@
       if (currentOutgoingJenis === 'PELARASAN') {
         doLbl.textContent = 'Rujukan Pelarasan';
         doInp.placeholder = 'Contoh: KELUAR DIS 2026';
+        setOutgoingMode('manual');
       } else {
         doLbl.textContent = 'No. DO / Order';
         doInp.placeholder = 'Contoh: DO-2027-001';
+      }
+    }
+
+    function setOutgoingMode(mode) {
+      currentOutgoingMode = mode === 'manual' ? 'manual' : 'fifo';
+      document.getElementById('btnModeFifo').classList.toggle('active', currentOutgoingMode === 'fifo');
+      document.getElementById('btnModeFifo').classList.toggle('blue', currentOutgoingMode === 'fifo');
+      document.getElementById('btnModeManual').classList.toggle('active', currentOutgoingMode === 'manual');
+      document.getElementById('btnModeManual').classList.toggle('blue', currentOutgoingMode === 'manual');
+
+      document.getElementById('outModeFifoPanel').classList.toggle('hidden', currentOutgoingMode !== 'fifo');
+      document.getElementById('outModeManualPanel').classList.toggle('hidden', currentOutgoingMode !== 'manual');
+
+      if (currentOutgoingMode === 'fifo') {
+        populateFifoSpecDropdown();
+        renderFifoAllocationPreview();
+      } else {
+        populateOutLotDropdown();
       }
     }
 
@@ -1913,19 +2237,341 @@
       return Math.max(0, lot.balance - getDraftQtyForLot(lotNo));
     }
 
+    // ----- AUTO-FIFO ENGINE (LOT MENAIK + LANGKAU SPECIAL/HOLD) -----
+    function getFifoSpecGroups() {
+      const map = {};
+      state.activeLots.forEach(function(l) {
+        const rem = getRemainingAvailableForLot(l.lotNo);
+        if (rem <= 0) return;
+        const key = l.article + '|' + l.itemMaster;
+        if (!map[key]) {
+          map[key] = {
+            key: key,
+            article: l.article,
+            itemMaster: l.itemMaster,
+            description: l.description,
+            length: l.length,
+            fifoLots: [],
+            specialLots: [],
+            fifoAvailableTotal: 0,
+            specialAvailableTotal: 0
+          };
+        }
+        const entry = Object.assign({}, l, { remAvailable: rem });
+        if (l.isSpecial) {
+          map[key].specialLots.push(entry);
+          map[key].specialAvailableTotal += rem;
+        } else {
+          map[key].fifoLots.push(entry);
+          map[key].fifoAvailableTotal += rem;
+        }
+      });
+
+      const list = Object.values(map);
+      list.forEach(function(g) {
+        g.fifoLots.sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); });
+        g.specialLots.sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); });
+      });
+      list.sort(function(a, b) {
+        const cmpArt = a.article.localeCompare(b.article);
+        return cmpArt !== 0 ? cmpArt : a.itemMaster.localeCompare(b.itemMaster);
+      });
+      return list;
+    }
+
+    function populateFifoSpecDropdown() {
+      const sel = document.getElementById('fifoSpecSelect');
+      const prev = sel.value;
+      const groups = getFifoSpecGroups();
+      sel.innerHTML = '';
+
+      if (!groups.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Tiada stok berbaki untuk Auto-FIFO --';
+        sel.appendChild(opt);
+        renderFifoAllocationPreview();
+        return;
+      }
+
+      groups.forEach(function(g) {
+        const opt = document.createElement('option');
+        opt.value = g.key;
+        const specNote = g.specialAvailableTotal > 0 ? (' • 🔒Hold: ' + formatNum(g.specialAvailableTotal)) : '';
+        opt.textContent = g.article + ' • ' + g.itemMaster + ' (FIFO: ' + formatNum(g.fifoAvailableTotal) + ' roll' + specNote + ')';
+        if (g.key === prev) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      renderFifoAllocationPreview();
+    }
+
+    function onFifoSpecChanged() {
+      fifoTempSkippedLots = [];
+      renderFifoAllocationPreview();
+    }
+
+    function getSelectedFifoGroup() {
+      const key = document.getElementById('fifoSpecSelect').value;
+      if (!key) return null;
+      return getFifoSpecGroups().find(function(g) { return g.key === key; }) || null;
+    }
+
+    function getEffectiveFifoAvailableTotal(group) {
+      if (!group) return 0;
+      return group.fifoLots
+        .filter(function(l) { return fifoTempSkippedLots.indexOf(l.lotNo) === -1; })
+        .reduce(function(acc, l) { return acc + l.remAvailable; }, 0);
+    }
+
+    function addFifoQuickQty(delta) {
+      const g = getSelectedFifoGroup();
+      if (!g) return;
+      const maxAvail = getEffectiveFifoAvailableTotal(g);
+      const inp = document.getElementById('fifoQtyInput');
+      const cur = parseInt(inp.value, 10) || 0;
+      const next = maxAvail > 0 ? Math.min(maxAvail, cur + delta) : (cur + delta);
+      inp.value = next > 0 ? next : '';
+      triggerFeedback('tick');
+      renderFifoAllocationPreview();
+    }
+
+    function setFifoMaxQty() {
+      const g = getSelectedFifoGroup();
+      if (!g) return;
+      const maxAvail = getEffectiveFifoAvailableTotal(g);
+      document.getElementById('fifoQtyInput').value = maxAvail > 0 ? maxAvail : '';
+      triggerFeedback('tick');
+      renderFifoAllocationPreview();
+    }
+
+    function skipFifoLotTemporarily(lotNo) {
+      if (fifoTempSkippedLots.indexOf(lotNo) === -1) {
+        fifoTempSkippedLots.push(lotNo);
+      }
+      triggerFeedback('tick');
+      renderFifoAllocationPreview();
+    }
+
+    function resetTempSkippedFifoLots() {
+      fifoTempSkippedLots = [];
+      triggerFeedback('tick');
+      renderFifoAllocationPreview();
+    }
+
+    function renderFifoAllocationPreview() {
+      const group = getSelectedFifoGroup();
+      const infoBox = document.getElementById('fifoSpecInfoBox');
+      const planBox = document.getElementById('fifoPlanContainer');
+      const btnSubmit = document.getElementById('btnFifoSubmitNow');
+      const btnDraft = document.getElementById('btnFifoAddDraft');
+
+      currentFifoPlan = null;
+
+      if (!group) {
+        infoBox.classList.add('hidden');
+        planBox.classList.add('hidden');
+        btnSubmit.disabled = true;
+        btnDraft.disabled = true;
+        return;
+      }
+
+      const eligibleLots = group.fifoLots.filter(function(l) {
+        return fifoTempSkippedLots.indexOf(l.lotNo) === -1;
+      });
+      const effectiveAvail = eligibleLots.reduce(function(a, l) { return a + l.remAvailable; }, 0);
+
+      infoBox.classList.remove('hidden');
+      infoBox.innerHTML =
+        '<div style="min-width:0;">' +
+          '<div><b>' + escapeHtml(group.article) + '</b> • <span class="mono">' + escapeHtml(group.itemMaster) + '</span></div>' +
+          '<div style="font-size:10.5px; opacity:0.85; margin-top:2px;">' + escapeHtml(group.description) + ' (' + eligibleLots.length + ' lot FIFO sedia)</div>' +
+        '</div>' +
+        '<div style="text-align:right; flex-shrink:0;">' +
+          '<div style="font-size:10px; font-weight:800;">SEDIA FIFO</div>' +
+          '<div class="mono" style="font-size:17px; font-weight:900;">' + formatNum(effectiveAvail) + ' roll</div>' +
+          (group.specialAvailableTotal > 0 ? '<div style="font-size:10px; color:var(--purple);">🔒 Hold: ' + formatNum(group.specialAvailableTotal) + '</div>' : '') +
+        '</div>';
+
+      const reqQty = parseInt(document.getElementById('fifoQtyInput').value, 10);
+      const hasSpecialOrSkipped = group.specialLots.length > 0 || fifoTempSkippedLots.length > 0;
+
+      if (isNaN(reqQty) || reqQty <= 0) {
+        if (hasSpecialOrSkipped) {
+          planBox.classList.remove('hidden');
+          planBox.innerHTML = buildSkippedInfoHtml(group);
+        } else {
+          planBox.classList.add('hidden');
+        }
+        btnSubmit.textContent = '⚡ Sahkan & Tolak FIFO';
+        btnSubmit.disabled = true;
+        btnDraft.disabled = true;
+        return;
+      }
+
+      // Agihkan kuantiti mengikut urutan FIFO menaik
+      let remaining = reqQty;
+      const allocations = [];
+      for (let i = 0; i < eligibleLots.length && remaining > 0; i++) {
+        const lot = eligibleLots[i];
+        const take = Math.min(lot.remAvailable, remaining);
+        if (take > 0) {
+          allocations.push({
+            lotNo: lot.lotNo,
+            article: lot.article,
+            location: lot.location,
+            beforeBal: lot.remAvailable,
+            qtyOut: take,
+            afterBal: lot.remAvailable - take
+          });
+          remaining -= take;
+        }
+      }
+
+      const allocatedTotal = reqQty - remaining;
+      const isComplete = remaining === 0 && allocations.length > 0;
+
+      planBox.classList.remove('hidden');
+      let html =
+        '<div class="fifo-plan-head">' +
+          '<span>⚡ Cadangan Pecahan FIFO (' + allocations.length + ' lot)</span>' +
+          '<span class="mono" style="color:' + (isComplete ? 'var(--primary)' : 'var(--danger)') + ';">' + formatNum(allocatedTotal) + ' / ' + formatNum(reqQty) + ' roll</span>' +
+        '</div>';
+
+      if (allocations.length) {
+        allocations.forEach(function(al, idx) {
+          html +=
+            '<div class="fifo-row">' +
+              '<div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">' +
+                '<span class="fifo-step-badge">' + (idx + 1) + '</span>' +
+                '<div style="min-width:0;">' +
+                  '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+                    '<span class="mono" style="font-weight:900; font-size:13.5px;">' + escapeHtml(al.lotNo) + '</span>' +
+                    (al.location ? '<span class="pill pill-meta mono">' + escapeHtml(al.location) + '</span>' : '') +
+                  '</div>' +
+                  '<div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">Baki ' + formatNum(al.beforeBal) + ' → <b>' + formatNum(al.afterBal) + ' roll</b>' + (al.afterBal === 0 ? ' (Habis)' : '') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                '<span class="mono" style="font-size:15px; font-weight:900; color:var(--danger);">-' + formatNum(al.qtyOut) + '</span>' +
+                '<button type="button" class="btn-secondary" style="width:auto; padding:4px 7px; font-size:10.5px;" onclick="skipFifoLotTemporarily(\'' + escapeHtml(al.lotNo) + '\')" title="Langkau lot ini untuk DO ini">Langkau</button>' +
+              '</div>' +
+            '</div>';
+        });
+      }
+
+      if (!isComplete) {
+        html +=
+          '<div class="fifo-warn">' +
+            '⚠️ Stok FIFO tidak mencukupi (Kurang <b>' + formatNum(remaining) + ' roll</b>). ' +
+            (group.specialAvailableTotal > 0 ? 'Terdapat ' + formatNum(group.specialAvailableTotal) + ' roll pada lot 🔒 Special/Hold — gunakan mod Manual atau buka Hold jika mahu keluarkan.' : 'Kurangkan kuantiti atau semak baki stok.') +
+          '</div>';
+      }
+
+      html += buildSkippedInfoHtml(group);
+      planBox.innerHTML = html;
+
+      if (isComplete) {
+        currentFifoPlan = {
+          group: group,
+          allocations: allocations,
+          totalQty: allocatedTotal
+        };
+        btnSubmit.textContent = '⚡ Sahkan & Tolak (' + allocations.length + ' Lot)';
+        btnSubmit.disabled = false;
+        btnDraft.disabled = false;
+      } else {
+        btnSubmit.textContent = '⚡ Sahkan & Tolak FIFO';
+        btnSubmit.disabled = true;
+        btnDraft.disabled = true;
+      }
+    }
+
+    function buildSkippedInfoHtml(group) {
+      const parts = [];
+      if (group.specialLots.length > 0) {
+        const sList = group.specialLots.map(function(l) { return escapeHtml(l.lotNo) + ' (' + formatNum(l.remAvailable) + ')'; }).join(', ');
+        parts.push('🔒 Dilangkau automatik (Special/Hold): ' + sList);
+      }
+      if (fifoTempSkippedLots.length > 0) {
+        parts.push(
+          '⏭️ Dilangkau sementara: ' + escapeHtml(fifoTempSkippedLots.join(', ')) +
+          ' <button type="button" onclick="resetTempSkippedFifoLots()" style="background:transparent; color:var(--primary); text-decoration:underline; font-size:11px; padding:0 4px;">Reset Langkau</button>'
+        );
+      }
+      if (!parts.length) return '';
+      return '<div class="fifo-skipped-bar">' + parts.join('<br>') + '</div>';
+    }
+
+    function buildFifoOutgoingItems() {
+      if (!currentFifoPlan || !currentFifoPlan.allocations.length) {
+        triggerFeedback('error');
+        showToast('Sila masukkan jumlah roll FIFO yang sah dahulu');
+        return null;
+      }
+      const date = document.getElementById('outDateInput').value || getTodayISO();
+      const doNo = document.getElementById('outDoInput').value.trim().toUpperCase();
+      const note = document.getElementById('fifoNoteInput').value.trim();
+
+      return currentFifoPlan.allocations.map(function(al) {
+        return {
+          txId: generateTxId(),
+          date: date,
+          doNo: doNo,
+          lotNo: al.lotNo,
+          article: al.article,
+          location: al.location,
+          qtyOut: al.qtyOut,
+          jenis: currentOutgoingJenis,
+          note: note
+        };
+      });
+    }
+
+    function addFifoPlanToDraft() {
+      if (!requireStaff()) return;
+      const items = buildFifoOutgoingItems();
+      if (!items) return;
+      items.forEach(function(it) { state.draftCart.push(it); });
+      saveState();
+      triggerFeedback('tick');
+      document.getElementById('fifoQtyInput').value = '';
+      fifoTempSkippedLots = [];
+      renderOutgoingTab();
+      updateHeaderStats();
+      showToast('+ ' + items.length + ' lot FIFO ditambah ke Draf DO');
+    }
+
+    async function submitFifoPlanNow() {
+      const items = buildFifoOutgoingItems();
+      if (!items) return;
+      const btn = document.getElementById('btnFifoSubmitNow');
+      const ok = await submitOutgoingItems(items, btn);
+      if (ok) {
+        document.getElementById('fifoQtyInput').value = '';
+        document.getElementById('fifoNoteInput').value = '';
+        fifoTempSkippedLots = [];
+        renderOutgoingTab();
+      }
+    }
+
+    // ----- MANUAL 1-LOT MODE -----
     function populateOutLotDropdown(preferredLotNo) {
       const sel = document.getElementById('outLotSelect');
       const prev = preferredLotNo || sel.value;
       const q = (document.getElementById('outLotFilterInput').value || '').trim().toUpperCase();
 
-      const eligible = state.activeLots.filter(function(l) {
-        if (l.balance <= 0) return false;
-        if (q) {
-          const hay = (l.lotNo + ' ' + l.article + ' ' + l.location + ' ' + l.itemMaster).toUpperCase();
-          if (hay.indexOf(q) === -1) return false;
-        }
-        return true;
-      });
+      const eligible = state.activeLots
+        .slice()
+        .sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); })
+        .filter(function(l) {
+          if (l.balance <= 0) return false;
+          if (q) {
+            const hay = (l.lotNo + ' ' + l.article + ' ' + l.location + ' ' + l.itemMaster).toUpperCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
 
       sel.innerHTML = '';
       if (!eligible.length) {
@@ -1941,7 +2587,8 @@
         const rem = getRemainingAvailableForLot(l.lotNo);
         const opt = document.createElement('option');
         opt.value = l.lotNo;
-        opt.textContent = l.lotNo + ' • ' + l.article + ' (Baki: ' + rem + ' roll' + (l.location ? ' • ' + l.location : '') + ')';
+        const specialTag = l.isSpecial ? '[🔒SPECIAL] ' : '';
+        opt.textContent = specialTag + l.lotNo + ' • ' + l.article + ' (Baki: ' + rem + ' roll' + (l.location ? ' • ' + l.location : '') + ')';
         if (l.lotNo === prev) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -1961,8 +2608,12 @@
       box.classList.remove('hidden');
       box.innerHTML =
         '<div style="min-width:0;">' +
-          '<div><b>' + escapeHtml(lot.article) + '</b> • <span class="mono" style="font-weight:900;">' + escapeHtml(lot.lotNo) + '</span></div>' +
-          '<div style="font-size:10.5px; opacity:0.85; margin-top:2px;">' + escapeHtml(lot.description) + (lot.location ? ' • ' + escapeHtml(lot.location) : '') + '</div>' +
+          '<div><b>' + escapeHtml(lot.article) + '</b> • <span class="mono" style="font-weight:900;">' + escapeHtml(lot.lotNo) + '</span>' +
+            (lot.isSpecial ? ' <span class="pill pill-special" style="font-size:9.5px; padding:1px 5px;">🔒 SPECIAL</span>' : '') +
+          '</div>' +
+          '<div style="font-size:10.5px; opacity:0.85; margin-top:2px;">' + escapeHtml(lot.description) + (lot.location ? ' • ' + escapeHtml(lot.location) : '') +
+            (lot.specialNote ? '<br>🔒 ' + escapeHtml(lot.specialNote) : '') +
+          '</div>' +
         '</div>' +
         '<div style="text-align:right; flex-shrink:0;">' +
           '<div style="font-size:10px; font-weight:800;">SEDIA KELUAR</div>' +
@@ -2056,13 +2707,14 @@
     }
 
     async function submitOutgoingItems(items, btnEl) {
-      if (!requireStaff() || !items || !items.length) return;
+      if (!requireStaff() || !items || !items.length) return false;
       const totalRolls = items.reduce(function(a, b) { return a + b.qtyOut; }, 0);
+      const lotBreakdown = items.map(function(i) { return '• ' + i.lotNo + ': ' + i.qtyOut + ' roll'; }).join('\n');
       const summaryLabel = items.length === 1
         ? (items[0].lotNo + ' (' + items[0].qtyOut + ' roll)')
         : (items.length + ' lot (' + totalRolls + ' roll)');
 
-      if (!confirm('Sahkan tolak stok bagi ' + summaryLabel + '?')) return;
+      if (!confirm('Sahkan tolak stok (' + formatNum(totalRolls) + ' roll)?\n\n' + lotBreakdown)) return false;
 
       const payload = {
         action: 'addOutgoing',
@@ -2091,7 +2743,6 @@
       } catch (err) {
         console.error('submitOutgoing error:', err);
         if (err && err.unauthorized) return false;
-        // Jika masalah rangkaian/offline, simpan ke offlineQueue
         if (navigator.onLine === false || (err && err.name === 'AbortError') || String(err.message || '').indexOf('Failed to fetch') !== -1) {
           state.offlineQueue.push({ id: generateTxId(), label: summaryLabel, payload: payload });
           saveState();
@@ -2129,6 +2780,8 @@
         saveState();
         document.getElementById('outQtyInput').value = '';
         document.getElementById('outNoteInput').value = '';
+        document.getElementById('fifoQtyInput').value = '';
+        document.getElementById('fifoNoteInput').value = '';
         renderOutgoingTab();
         updateHeaderStats();
       }
@@ -2137,7 +2790,12 @@
     function renderOutgoingTab() {
       const dateEl = document.getElementById('outDateInput');
       if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
-      populateOutLotDropdown();
+
+      if (currentOutgoingMode === 'fifo') {
+        populateFifoSpecDropdown();
+      } else {
+        populateOutLotDropdown();
+      }
 
       const card = document.getElementById('draftCartCard');
       const list = document.getElementById('draftCartList');
@@ -2450,9 +3108,12 @@
     function renderSettingsTab() {
       document.getElementById('sheetWebhookInput').value = state.sheetUrl || '';
       const st = state.stats || {};
+      const specialCount = st.specialLotsCount !== undefined
+        ? st.specialLotsCount
+        : state.activeLots.filter(function(l) { return !!l.isSpecial; }).length;
       document.getElementById('healthActiveLots').textContent = (st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length) + ' lot';
+      document.getElementById('healthSpecialLots').textContent = specialCount + ' lot';
       document.getElementById('healthClosedLots').textContent = (st.closedLotsCount !== undefined ? st.closedLotsCount : state.closedLots.length) + ' lot';
-      document.getElementById('healthActiveLogs').textContent = (st.activeOutRows !== undefined ? st.activeOutRows : state.recentLogs.length) + ' baris';
       document.getElementById('healthOfflineQueue').textContent = state.offlineQueue.length + ' kerja';
       document.getElementById('queueControlRow').classList.toggle('hidden', state.offlineQueue.length === 0);
     }
@@ -2508,6 +3169,7 @@
       state.recentLogs = [];
       state.articleSummary = [];
       state.draftCart = [];
+      fifoTempSkippedLots = [];
       saveState();
       renderAll();
       pullLiveData({ silent: false });
@@ -2520,6 +3182,7 @@
       applyTheme();
       updateStaffHeaderUI();
       setOutgoingJenis('KELUAR');
+      setOutgoingMode('fifo');
       document.getElementById('outDateInput').value = getTodayISO();
       renderAll();
 
