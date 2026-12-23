@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.1</title>
+  <title>PVD Live Stock V1.2</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -923,7 +923,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.1</div>
+          <div class="logo-badge">V1.2</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -932,7 +932,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" id="btnRefreshLive" class="btn-sm-primary" onclick="pullLiveData()" title="Tarik Baki Live Terkini">🔄 Tarik</button>
+          <button type="button" id="btnRefreshLive" class="btn-sm-primary" onclick="pullLiveData({ syncTab: true })" title="Tarik Baki Live &amp; Kemas Kini Tab Baki_Live_PVD">🔄 Tarik</button>
           <button type="button" class="btn-sm-danger" onclick="switchTab('out')" title="Rekod Pengeluaran Roll">- Keluar</button>
           <button type="button" id="btnHeaderStaff" class="btn-icon" onclick="openStaffModal(false)" aria-label="Tetapan Staff &amp; Tema" title="Tetapan Staff &amp; Tema">👤</button>
         </div>
@@ -1354,9 +1354,9 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.1';
-    const STORAGE_KEY = 'pvd_live_stock_v1_1';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V1.2';
+    const STORAGE_KEY = 'pvd_live_stock_v1_2';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
 
@@ -1809,8 +1809,8 @@
 
       const btn = document.getElementById('btnRefreshLive');
       if (btn) btn.disabled = true;
-      setSyncStatus('syncing', 'Menarik...');
-      if (!isSilent) showToast('Menarik data Baki Live...');
+      setSyncStatus('syncing', syncTab ? 'Sync Sheet...' : 'Menarik...');
+      if (!isSilent) showToast(syncTab ? 'Menarik & mengemas kini tab Baki_Live_PVD...' : 'Menarik data Baki Live...');
 
       try {
         const params = { staff: state.staffName };
@@ -1823,7 +1823,11 @@
         }
         if (!data || !data.ok) throw new Error((data && data.error) ? data.error : 'Respons tidak sah');
         applyServerSnapshot(data);
-        if (!isSilent) showToast('✓ Baki Live dikemas kini (' + state.activeLots.length + ' lot aktif)');
+        if (!isSilent) {
+          showToast(syncTab
+            ? ('✓ Baki Live & Sheet dikemas kini (' + state.activeLots.length + ' lot aktif)')
+            : ('✓ Baki Live dikemas kini (' + state.activeLots.length + ' lot aktif)'));
+        }
       } catch (err) {
         console.error('pullLiveData error:', err);
         setSyncStatus('error', 'Gagal Tarik');
@@ -3172,7 +3176,7 @@
       fifoTempSkippedLots = [];
       saveState();
       renderAll();
-      pullLiveData({ silent: false });
+      pullLiveData({ silent: false, syncTab: true });
     }
 
     // ==========================================
