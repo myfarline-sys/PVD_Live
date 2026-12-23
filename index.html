@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.4</title>
+  <title>PVD Live Stock V1.5</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -426,10 +426,10 @@
       margin-top: 1px;
     }
 
-    /* ITEM MASTER SUB-PANEL */
+    /* ITEM MASTER SUB-PANEL (RINGKAS & KEMAS) */
     .im-sub-wrap {
       margin-top: 8px;
-      padding-top: 10px;
+      padding-top: 9px;
       border-top: 1px dashed var(--border);
     }
     .im-sub-head {
@@ -462,11 +462,11 @@
       flex-shrink: 0;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 8px 11px;
       text-align: left;
-      min-width: 158px;
-      max-width: 220px;
+      min-width: 136px;
+      max-width: 210px;
       color: var(--text);
     }
     .im-chip.active {
@@ -475,25 +475,17 @@
       box-shadow: 0 0 0 1px var(--blue);
     }
     .im-chip-spec {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--blue);
       line-height: 1.2;
       white-space: nowrap;
     }
-    .im-chip-breakdown {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-    }
     .im-chip-full {
       font-size: 10px;
-      font-weight: 700;
-      color: var(--text);
-      opacity: 0.85;
-      margin-top: 3px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -508,7 +500,7 @@
       border-top: 1px dashed var(--border);
     }
     .im-chip-bal {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 900;
       color: var(--primary);
     }
@@ -1017,7 +1009,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.4</div>
+          <div class="logo-badge">V1.5</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1071,7 +1063,7 @@
         </div>
         <div id="articleSummaryStrip" class="article-strip"></div>
 
-        <!-- SUB-PANEL: ITEM MASTER (KOD, WIDTH, LENGTH) BAGI ARTICLE DIPILIH -->
+        <!-- SUB-PANEL: ITEM MASTER BAGI ARTICLE DIPILIH -->
         <div id="itemMasterSummaryWrap" class="im-sub-wrap hidden">
           <div class="im-sub-head">
             <span id="itemMasterSummaryTitle" class="im-sub-title">Item Master</span>
@@ -1478,9 +1470,9 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.4';
-    const STORAGE_KEY = 'pvd_live_stock_v1_4';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V1.5';
+    const STORAGE_KEY = 'pvd_live_stock_v1_5';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
 
@@ -1500,27 +1492,21 @@
       return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
     }
 
-    // Asingkan format Item Master seperti "SAD230 000 010 270" -> [Kod: 000, Width: 010, Length: 270]
     function parseItemMasterSpec(itemMaster) {
       const clean = String(itemMaster || '').trim().toUpperCase();
       if (!clean) {
-        return { full: '-', specCode: '-', breakdown: '' };
+        return { full: '-', specCode: '-' };
       }
       const parts = clean.split(/\s+/);
       if (parts.length >= 4) {
-        const kod = parts[1];
-        const width = parts[2];
-        const length = parts[3];
         return {
           full: clean,
-          specCode: parts.slice(1).join(' '),
-          breakdown: 'Kod: ' + kod + ' • W: ' + width + ' • L: ' + length
+          specCode: parts.slice(1).join(' ')
         };
       }
       return {
         full: clean,
-        specCode: clean,
-        breakdown: ''
+        specCode: clean
       };
     }
 
@@ -2158,7 +2144,6 @@
         return;
       }
 
-      // Pastikan tapisan Item Master masih sah jika data berubah selepas sync
       if (selectedItemMasterFilter !== 'ALL' && !imGroups.some(function(g) { return g.itemMaster === selectedItemMasterFilter; })) {
         selectedItemMasterFilter = 'ALL';
       }
@@ -2188,8 +2173,7 @@
         allImChip.style.minWidth = '112px';
         allImChip.innerHTML =
           '<div class="im-chip-spec">SEMUA JENIS</div>' +
-          '<div class="im-chip-breakdown">' + imGroups.length + ' Item Master</div>' +
-          '<div class="im-chip-full">' + escapeHtml(selectedArticleFilter) + '</div>' +
+          '<div class="im-chip-full">' + imGroups.length + ' jenis • ' + escapeHtml(selectedArticleFilter) + '</div>' +
           '<div class="im-chip-bottom">' +
             '<span class="im-chip-bal mono">' + formatNum(totalBal) + '</span>' +
             '<span class="im-chip-sub">' + totalLots + ' lot</span>' +
@@ -2208,7 +2192,6 @@
         chip.className = 'im-chip' + (isActive ? ' active' : '');
         chip.innerHTML =
           '<div class="im-chip-spec mono">' + escapeHtml(parsed.specCode) + '</div>' +
-          (parsed.breakdown ? '<div class="im-chip-breakdown">' + escapeHtml(parsed.breakdown) + '</div>' : '') +
           '<div class="im-chip-full mono">' + escapeHtml(g.itemMaster) + '</div>' +
           '<div class="im-chip-bottom">' +
             '<span class="im-chip-bal mono">' + formatNum(g.balance) + '</span>' +
@@ -2231,7 +2214,6 @@
       const hint = document.getElementById('selectedArticleHint');
       if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
 
-      // Kira bilangan jenis Item Master bagi setiap Article
       const imCountByArticle = {};
       state.activeLots.forEach(function(l) {
         const art = l.article || 'LAIN-LAIN';
@@ -2274,7 +2256,6 @@
       });
       strip.appendChild(stripFrag);
 
-      // Papar sub-ringkasan Item Master bagi Article yang dipilih
       renderItemMasterSubPanel();
 
       const q = (document.getElementById('searchLiveInput').value || '').trim().toUpperCase();
