@@ -3259,6 +3259,13 @@
       console.error('Init error:', e);
       showErrorBanner('Ralat permulaan: ' + e.message);
     }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function(err) {
+          console.error('SW register error:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
