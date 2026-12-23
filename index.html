@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.2</title>
+  <title>PVD Live Stock V1.3</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -760,7 +760,7 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 4px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .log-actions {
       margin-top: 8px;
@@ -923,7 +923,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.2</div>
+          <div class="logo-badge">V1.3</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1026,6 +1026,17 @@
           <div>
             <label id="outDoLabel" class="field-label">No. DO / Order</label>
             <input id="outDoInput" type="text" placeholder="Contoh: DO-2027-001" class="mono" style="width:100%; font-weight:700; text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">No. Lori / Kontena (Pilihan)</label>
+            <input id="outTruckInput" type="text" placeholder="Cth: VAB 1234 / MSKU..." class="mono" style="width:100%; font-weight:700; text-transform:uppercase;" />
+          </div>
+          <div>
+            <label class="field-label">No. Seal (Pilihan)</label>
+            <input id="outSealInput" type="text" placeholder="Cth: SL-882910" class="mono" style="width:100%; font-weight:700; text-transform:uppercase;" />
           </div>
         </div>
 
@@ -1139,7 +1150,7 @@
           <div class="search-row" style="margin-bottom:8px;">
             <div class="search-wrap">
               <span class="search-icon">🔍</span>
-              <input id="searchLogsInput" type="text" oninput="renderLogsList()" placeholder="Cari DO, Lot, Article, Staff..." />
+              <input id="searchLogsInput" type="text" oninput="renderLogsList()" placeholder="Cari DO, Lot, Lori/Kontena, Seal, Staff..." />
               <button type="button" id="clearLogsSearchBtn" class="clear-btn hidden" onclick="clearLogsSearch()">✕</button>
             </div>
             <select id="filterLogsJenisSelect" onchange="renderLogsList()" style="font-weight:700; flex-shrink:0;">
@@ -1317,6 +1328,16 @@
             <input id="editTxQtyInput" type="number" inputmode="numeric" min="1" required class="mono" style="width:100%; font-weight:900;" />
           </div>
         </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">No. Lori / Kontena</label>
+            <input id="editTxTruckInput" type="text" placeholder="Pilihan" class="mono" style="width:100%; font-weight:700; text-transform:uppercase;" />
+          </div>
+          <div>
+            <label class="field-label">No. Seal</label>
+            <input id="editTxSealInput" type="text" placeholder="Pilihan" class="mono" style="width:100%; font-weight:700; text-transform:uppercase;" />
+          </div>
+        </div>
         <div style="margin-bottom:12px;">
           <label class="field-label">Catatan</label>
           <input id="editTxNoteInput" type="text" style="width:100%;" />
@@ -1354,9 +1375,9 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.2';
-    const STORAGE_KEY = 'pvd_live_stock_v1_2';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V1.3';
+    const STORAGE_KEY = 'pvd_live_stock_v1_3';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
 
@@ -2413,7 +2434,6 @@
         return;
       }
 
-      // Agihkan kuantiti mengikut urutan FIFO menaik
       let remaining = reqQty;
       const allocations = [];
       for (let i = 0; i < eligibleLots.length && remaining > 0; i++) {
@@ -2515,6 +2535,8 @@
       }
       const date = document.getElementById('outDateInput').value || getTodayISO();
       const doNo = document.getElementById('outDoInput').value.trim().toUpperCase();
+      const truckNo = document.getElementById('outTruckInput').value.trim().toUpperCase();
+      const sealNo = document.getElementById('outSealInput').value.trim().toUpperCase();
       const note = document.getElementById('fifoNoteInput').value.trim();
 
       return currentFifoPlan.allocations.map(function(al) {
@@ -2522,6 +2544,8 @@
           txId: generateTxId(),
           date: date,
           doNo: doNo,
+          truckNo: truckNo,
+          sealNo: sealNo,
           lotNo: al.lotNo,
           article: al.article,
           location: al.location,
@@ -2554,6 +2578,8 @@
       if (ok) {
         document.getElementById('fifoQtyInput').value = '';
         document.getElementById('fifoNoteInput').value = '';
+        document.getElementById('outTruckInput').value = '';
+        document.getElementById('outSealInput').value = '';
         fifoTempSkippedLots = [];
         renderOutgoingTab();
       }
@@ -2648,6 +2674,8 @@
     function buildCurrentOutgoingItem() {
       const date = document.getElementById('outDateInput').value || getTodayISO();
       const doNo = document.getElementById('outDoInput').value.trim().toUpperCase();
+      const truckNo = document.getElementById('outTruckInput').value.trim().toUpperCase();
+      const sealNo = document.getElementById('outSealInput').value.trim().toUpperCase();
       const lotNo = document.getElementById('outLotSelect').value;
       const qtyOut = parseInt(document.getElementById('outQtyInput').value, 10);
       const note = document.getElementById('outNoteInput').value.trim();
@@ -2673,6 +2701,8 @@
         txId: generateTxId(),
         date: date,
         doNo: doNo,
+        truckNo: truckNo,
+        sealNo: sealNo,
         lotNo: lotNo,
         article: lot ? lot.article : '',
         location: lot ? lot.location : '',
@@ -2718,7 +2748,14 @@
         ? (items[0].lotNo + ' (' + items[0].qtyOut + ' roll)')
         : (items.length + ' lot (' + totalRolls + ' roll)');
 
-      if (!confirm('Sahkan tolak stok (' + formatNum(totalRolls) + ' roll)?\n\n' + lotBreakdown)) return false;
+      const trucks = Array.from(new Set(items.map(function(i) { return i.truckNo || ''; }).filter(Boolean)));
+      const seals = Array.from(new Set(items.map(function(i) { return i.sealNo || ''; }).filter(Boolean)));
+      const extraLines = [];
+      if (trucks.length) extraLines.push('🚚 Lori/Kontena: ' + trucks.join(', '));
+      if (seals.length) extraLines.push('🔐 No. Seal: ' + seals.join(', '));
+      const extraBlock = extraLines.length ? ('\n\n' + extraLines.join('\n')) : '';
+
+      if (!confirm('Sahkan tolak stok (' + formatNum(totalRolls) + ' roll)?\n\n' + lotBreakdown + extraBlock)) return false;
 
       const payload = {
         action: 'addOutgoing',
@@ -2727,6 +2764,8 @@
             txId: it.txId,
             date: it.date,
             doNo: it.doNo,
+            truckNo: it.truckNo || '',
+            sealNo: it.sealNo || '',
             lotNo: it.lotNo,
             qtyOut: it.qtyOut,
             jenis: it.jenis,
@@ -2771,6 +2810,8 @@
       if (ok) {
         document.getElementById('outQtyInput').value = '';
         document.getElementById('outNoteInput').value = '';
+        document.getElementById('outTruckInput').value = '';
+        document.getElementById('outSealInput').value = '';
         renderOutgoingTab();
       }
     }
@@ -2786,6 +2827,8 @@
         document.getElementById('outNoteInput').value = '';
         document.getElementById('fifoQtyInput').value = '';
         document.getElementById('fifoNoteInput').value = '';
+        document.getElementById('outTruckInput').value = '';
+        document.getElementById('outSealInput').value = '';
         renderOutgoingTab();
         updateHeaderStats();
       }
@@ -2814,6 +2857,9 @@
 
       list.innerHTML = '';
       state.draftCart.forEach(function(d) {
+        const transportLine = (d.truckNo || d.sealNo)
+          ? ('<br>' + (d.truckNo ? '🚚 ' + escapeHtml(d.truckNo) : '') + (d.truckNo && d.sealNo ? ' • ' : '') + (d.sealNo ? '🔐 ' + escapeHtml(d.sealNo) : ''))
+          : '';
         const row = document.createElement('div');
         row.className = 'draft-item';
         row.innerHTML =
@@ -2825,6 +2871,7 @@
             '</div>' +
             '<div style="font-size:11px; color:var(--text-muted); margin-top:3px;">' +
               escapeHtml(d.date) + (d.doNo ? ' • DO: ' + escapeHtml(d.doNo) : '') + (d.note ? ' • ' + escapeHtml(d.note) : '') +
+              transportLine +
             '</div>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
@@ -2855,7 +2902,7 @@
       return state.recentLogs.filter(function(r) {
         if (jenisFilter !== 'all' && r.jenis !== jenisFilter) return false;
         if (q) {
-          const hay = (r.dateDisplay + ' ' + r.doNo + ' ' + r.lotNo + ' ' + r.article + ' ' + r.itemMaster + ' ' + r.staff + ' ' + r.note).toUpperCase();
+          const hay = (r.dateDisplay + ' ' + r.doNo + ' ' + r.lotNo + ' ' + r.article + ' ' + r.itemMaster + ' ' + r.staff + ' ' + r.note + ' ' + (r.truckNo || '') + ' ' + (r.sealNo || '')).toUpperCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -2878,6 +2925,12 @@
 
       const frag = document.createDocumentFragment();
       filtered.forEach(function(r) {
+        const transportHtml = (r.truckNo || r.sealNo)
+          ? ('<br>' +
+              (r.truckNo ? '🚚 <b class="mono">' + escapeHtml(r.truckNo) + '</b>' : '') +
+              (r.truckNo && r.sealNo ? ' • ' : '') +
+              (r.sealNo ? '🔐 <b class="mono">' + escapeHtml(r.sealNo) + '</b>' : ''))
+          : '';
         const div = document.createElement('div');
         div.className = 'log-item';
         div.innerHTML =
@@ -2892,6 +2945,7 @@
                 '📅 <b>' + escapeHtml(r.dateDisplay || r.date) + '</b>' +
                 (r.doNo ? ' • DO: <b class="mono">' + escapeHtml(r.doNo) + '</b>' : '') +
                 (r.location ? ' • ' + escapeHtml(r.location) : '') +
+                transportHtml +
                 (r.note ? '<br>📝 ' + escapeHtml(r.note) : '') +
               '</div>' +
             '</div>' +
@@ -2918,9 +2972,9 @@
         showToast('Tiada rekod untuk disalin');
         return;
       }
-      const header = ['Date', 'DO_No', 'Article', 'Item_Master', 'Description', 'Lot_No', 'Lenght', 'Location', 'Qty_Out', 'Jenis', 'Staff', 'Catatan'].join('\t');
+      const header = ['Date', 'DO_No', 'Article', 'Item_Master', 'Description', 'Lot_No', 'Lenght', 'Location', 'Qty_Out', 'Jenis', 'Staff', 'Catatan', 'No_Lori_Kontena', 'No_Seal'].join('\t');
       const lines = rows.map(function(r) {
-        return [r.dateDisplay || r.date, r.doNo, r.article, r.itemMaster, r.description, r.lotNo, r.length, r.location, r.qtyOut, r.jenis, r.staff, r.note].join('\t');
+        return [r.dateDisplay || r.date, r.doNo, r.article, r.itemMaster, r.description, r.lotNo, r.length, r.location, r.qtyOut, r.jenis, r.staff, r.note, r.truckNo || '', r.sealNo || ''].join('\t');
       });
       const tsv = header + '\n' + lines.join('\n');
       try {
@@ -2949,6 +3003,8 @@
       document.getElementById('editTxJenisSelect').value = tx.jenis === 'PELARASAN' ? 'PELARASAN' : 'KELUAR';
       document.getElementById('editTxDoInput').value = tx.doNo || '';
       document.getElementById('editTxQtyInput').value = tx.qtyOut;
+      document.getElementById('editTxTruckInput').value = tx.truckNo || '';
+      document.getElementById('editTxSealInput').value = tx.sealNo || '';
       document.getElementById('editTxNoteInput').value = tx.note || '';
       document.getElementById('editTxModal').classList.remove('hidden');
     }
@@ -2978,6 +3034,8 @@
           jenis: document.getElementById('editTxJenisSelect').value,
           doNo: document.getElementById('editTxDoInput').value.trim().toUpperCase(),
           qtyOut: qtyOut,
+          truckNo: document.getElementById('editTxTruckInput').value.trim().toUpperCase(),
+          sealNo: document.getElementById('editTxSealInput').value.trim().toUpperCase(),
           note: document.getElementById('editTxNoteInput').value.trim()
         });
         triggerFeedback('tick');
