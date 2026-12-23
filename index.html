@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.3</title>
+  <title>PVD Live Stock V1.4</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -386,7 +386,7 @@
       margin-top: 2px;
     }
 
-    /* ARTICLE SUMMARY CHIPS */
+    /* ARTICLE & ITEM MASTER SUMMARY CHIPS */
     .article-strip {
       display: flex;
       gap: 8px;
@@ -424,6 +424,100 @@
       color: var(--text-muted);
       font-weight: 600;
       margin-top: 1px;
+    }
+
+    /* ITEM MASTER SUB-PANEL */
+    .im-sub-wrap {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .im-sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .im-sub-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .im-sub-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue);
+      background: transparent;
+      padding: 0;
+    }
+    .im-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: thin;
+    }
+    .im-chip {
+      flex-shrink: 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      text-align: left;
+      min-width: 158px;
+      max-width: 220px;
+      color: var(--text);
+    }
+    .im-chip.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+    .im-chip-spec {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--blue);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .im-chip-breakdown {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .im-chip-full {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+      opacity: 0.85;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .im-chip-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .im-chip-bal {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+    .im-chip.active .im-chip-bal { color: var(--blue); }
+    .im-chip-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
     /* SEARCH & FILTERS */
@@ -923,7 +1017,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.3</div>
+          <div class="logo-badge">V1.4</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -976,12 +1070,21 @@
           <span id="selectedArticleHint" style="font-size:11px; font-weight:700; color:var(--primary);">Semua Article</span>
         </div>
         <div id="articleSummaryStrip" class="article-strip"></div>
+
+        <!-- SUB-PANEL: ITEM MASTER (KOD, WIDTH, LENGTH) BAGI ARTICLE DIPILIH -->
+        <div id="itemMasterSummaryWrap" class="im-sub-wrap hidden">
+          <div class="im-sub-head">
+            <span id="itemMasterSummaryTitle" class="im-sub-title">Item Master</span>
+            <button type="button" id="itemMasterResetHint" class="im-sub-hint" onclick="resetItemMasterFilter()">Semua Jenis</button>
+          </div>
+          <div id="itemMasterSummaryStrip" class="im-strip"></div>
+        </div>
       </div>
 
       <div class="search-row">
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
-          <input id="searchLiveInput" type="text" oninput="renderLiveTab()" placeholder="Cari No. Lot, Article, Location..." />
+          <input id="searchLiveInput" type="text" oninput="renderLiveTab()" placeholder="Cari No. Lot, Article, Item Master, Location..." />
           <button type="button" id="clearLiveSearchBtn" class="clear-btn hidden" onclick="clearLiveSearch()">✕</button>
         </div>
         <select id="filterLiveSelect" onchange="renderLiveTab()" style="font-weight:700; flex-shrink:0;">
@@ -1375,14 +1478,14 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.3';
-    const STORAGE_KEY = 'pvd_live_stock_v1_3';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V1.4';
+    const STORAGE_KEY = 'pvd_live_stock_v1_4';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
 
     // ==========================================
-    // UTILITI KESELAMATAN & SUSUNAN FIFO MENAIK
+    // UTILITI KESELAMATAN, SUSUNAN FIFO & PARSER ITEM MASTER
     // ==========================================
     function escapeHtml(val) {
       return String(val === undefined || val === null ? '' : val)
@@ -1395,6 +1498,30 @@
 
     function compareLotNoAsc(a, b) {
       return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    // Asingkan format Item Master seperti "SAD230 000 010 270" -> [Kod: 000, Width: 010, Length: 270]
+    function parseItemMasterSpec(itemMaster) {
+      const clean = String(itemMaster || '').trim().toUpperCase();
+      if (!clean) {
+        return { full: '-', specCode: '-', breakdown: '' };
+      }
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 4) {
+        const kod = parts[1];
+        const width = parts[2];
+        const length = parts[3];
+        return {
+          full: clean,
+          specCode: parts.slice(1).join(' '),
+          breakdown: 'Kod: ' + kod + ' • W: ' + width + ' • L: ' + length
+        };
+      }
+      return {
+        full: clean,
+        specCode: clean,
+        breakdown: ''
+      };
     }
 
     function showErrorBanner(msg) {
@@ -1549,6 +1676,7 @@
     let currentTab = 'live';
     let currentHistSubTab = 'logs';
     let selectedArticleFilter = 'ALL';
+    let selectedItemMasterFilter = 'ALL';
     let currentOutgoingJenis = 'KELUAR';
     let currentOutgoingMode = 'fifo';
     let fifoTempSkippedLots = [];
@@ -1676,6 +1804,8 @@
       state.draftCart = [];
       state.offlineQueue = [];
       fifoTempSkippedLots = [];
+      selectedArticleFilter = 'ALL';
+      selectedItemMasterFilter = 'ALL';
       saveState();
       updateStaffHeaderUI();
       renderAll();
@@ -1946,7 +2076,7 @@
     }
 
     // ==========================================
-    // TAB 1: LIVE BAKI STOK + SPECIAL / HOLD
+    // TAB 1: LIVE BAKI STOK + DRILL-DOWN ITEM MASTER
     // ==========================================
     function clearLiveSearch() {
       document.getElementById('searchLiveInput').value = '';
@@ -1954,8 +2084,141 @@
     }
 
     function selectArticleFilter(art) {
-      selectedArticleFilter = (selectedArticleFilter === art) ? 'ALL' : art;
+      if (selectedArticleFilter === art) {
+        selectedArticleFilter = 'ALL';
+        selectedItemMasterFilter = 'ALL';
+      } else {
+        selectedArticleFilter = art;
+        selectedItemMasterFilter = 'ALL';
+      }
+      triggerFeedback('tick');
       renderLiveTab();
+    }
+
+    function selectItemMasterFilter(imCode) {
+      selectedItemMasterFilter = (selectedItemMasterFilter === imCode) ? 'ALL' : imCode;
+      triggerFeedback('tick');
+      renderLiveTab();
+    }
+
+    function resetItemMasterFilter() {
+      if (selectedItemMasterFilter !== 'ALL') {
+        selectedItemMasterFilter = 'ALL';
+        triggerFeedback('tick');
+        renderLiveTab();
+      }
+    }
+
+    function getItemMasterGroupsForArticle(article) {
+      const map = {};
+      state.activeLots.forEach(function(l) {
+        if (l.article !== article) return;
+        const imKey = String(l.itemMaster || '-').trim().toUpperCase() || '-';
+        if (!map[imKey]) {
+          map[imKey] = {
+            itemMaster: imKey,
+            description: l.description || '',
+            lotCount: 0,
+            balance: 0,
+            totalOut: 0,
+            specialBalance: 0
+          };
+        }
+        map[imKey].lotCount++;
+        map[imKey].balance += (parseInt(l.balance, 10) || 0);
+        map[imKey].totalOut += (parseInt(l.totalOut, 10) || 0);
+        if (l.isSpecial) {
+          map[imKey].specialBalance += (parseInt(l.balance, 10) || 0);
+        }
+      });
+      return Object.values(map).sort(function(a, b) {
+        return a.itemMaster.localeCompare(b.itemMaster, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+
+    function renderItemMasterSubPanel() {
+      const wrap = document.getElementById('itemMasterSummaryWrap');
+      const titleEl = document.getElementById('itemMasterSummaryTitle');
+      const hintBtn = document.getElementById('itemMasterResetHint');
+      const strip = document.getElementById('itemMasterSummaryStrip');
+
+      if (!wrap || !strip) return;
+      if (selectedArticleFilter === 'ALL') {
+        selectedItemMasterFilter = 'ALL';
+        wrap.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+
+      const imGroups = getItemMasterGroupsForArticle(selectedArticleFilter);
+      if (!imGroups.length) {
+        selectedItemMasterFilter = 'ALL';
+        wrap.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+
+      // Pastikan tapisan Item Master masih sah jika data berubah selepas sync
+      if (selectedItemMasterFilter !== 'ALL' && !imGroups.some(function(g) { return g.itemMaster === selectedItemMasterFilter; })) {
+        selectedItemMasterFilter = 'ALL';
+      }
+
+      wrap.classList.remove('hidden');
+      if (titleEl) {
+        titleEl.textContent = 'Item Master (' + selectedArticleFilter + ') • ' + imGroups.length + ' jenis';
+      }
+      if (hintBtn) {
+        if (selectedItemMasterFilter === 'ALL') {
+          hintBtn.textContent = 'Tap untuk tapis jenis';
+        } else {
+          const parsedSel = parseItemMasterSpec(selectedItemMasterFilter);
+          hintBtn.textContent = '✓ ' + parsedSel.specCode + ' (Reset)';
+        }
+      }
+
+      strip.innerHTML = '';
+      const frag = document.createDocumentFragment();
+
+      if (imGroups.length > 1) {
+        const totalBal = imGroups.reduce(function(acc, g) { return acc + g.balance; }, 0);
+        const totalLots = imGroups.reduce(function(acc, g) { return acc + g.lotCount; }, 0);
+        const allImChip = document.createElement('button');
+        allImChip.type = 'button';
+        allImChip.className = 'im-chip' + (selectedItemMasterFilter === 'ALL' ? ' active' : '');
+        allImChip.style.minWidth = '112px';
+        allImChip.innerHTML =
+          '<div class="im-chip-spec">SEMUA JENIS</div>' +
+          '<div class="im-chip-breakdown">' + imGroups.length + ' Item Master</div>' +
+          '<div class="im-chip-full">' + escapeHtml(selectedArticleFilter) + '</div>' +
+          '<div class="im-chip-bottom">' +
+            '<span class="im-chip-bal mono">' + formatNum(totalBal) + '</span>' +
+            '<span class="im-chip-sub">' + totalLots + ' lot</span>' +
+          '</div>';
+        allImChip.onclick = function() { resetItemMasterFilter(); };
+        frag.appendChild(allImChip);
+      }
+
+      imGroups.forEach(function(g) {
+        const parsed = parseItemMasterSpec(g.itemMaster);
+        const isActive = selectedItemMasterFilter === g.itemMaster;
+        const holdTag = g.specialBalance > 0 ? (' • 🔒' + formatNum(g.specialBalance)) : '';
+
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'im-chip' + (isActive ? ' active' : '');
+        chip.innerHTML =
+          '<div class="im-chip-spec mono">' + escapeHtml(parsed.specCode) + '</div>' +
+          (parsed.breakdown ? '<div class="im-chip-breakdown">' + escapeHtml(parsed.breakdown) + '</div>' : '') +
+          '<div class="im-chip-full mono">' + escapeHtml(g.itemMaster) + '</div>' +
+          '<div class="im-chip-bottom">' +
+            '<span class="im-chip-bal mono">' + formatNum(g.balance) + '</span>' +
+            '<span class="im-chip-sub">' + g.lotCount + ' lot' + holdTag + '</span>' +
+          '</div>';
+        chip.onclick = function() { selectItemMasterFilter(g.itemMaster); };
+        frag.appendChild(chip);
+      });
+
+      strip.appendChild(frag);
     }
 
     function renderLiveTab() {
@@ -1967,6 +2230,14 @@
 
       const hint = document.getElementById('selectedArticleHint');
       if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
+
+      // Kira bilangan jenis Item Master bagi setiap Article
+      const imCountByArticle = {};
+      state.activeLots.forEach(function(l) {
+        const art = l.article || 'LAIN-LAIN';
+        if (!imCountByArticle[art]) imCountByArticle[art] = new Set();
+        imCountByArticle[art].add(String(l.itemMaster || '-').trim().toUpperCase());
+      });
 
       const strip = document.getElementById('articleSummaryStrip');
       strip.innerHTML = '';
@@ -1981,6 +2252,8 @@
         '<div class="art-chip-sub">' + state.activeLots.length + ' lot aktif</div>';
       allChip.onclick = function() {
         selectedArticleFilter = 'ALL';
+        selectedItemMasterFilter = 'ALL';
+        triggerFeedback('tick');
         renderLiveTab();
       };
       stripFrag.appendChild(allChip);
@@ -1989,15 +2262,20 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'art-chip' + (selectedArticleFilter === a.article ? ' active' : '');
+        const jenisCount = imCountByArticle[a.article] ? imCountByArticle[a.article].size : 0;
+        const jenisSub = jenisCount > 1 ? (' • ' + jenisCount + ' jenis') : '';
         const specSub = (a.specialBalance > 0) ? (' • 🔒' + formatNum(a.specialBalance)) : '';
         chip.innerHTML =
           '<div class="art-chip-name">' + escapeHtml(a.article) + '</div>' +
           '<div class="art-chip-bal mono">' + formatNum(a.balance) + '</div>' +
-          '<div class="art-chip-sub">' + a.lotCount + ' lot' + specSub + '</div>';
+          '<div class="art-chip-sub">' + a.lotCount + ' lot' + jenisSub + specSub + '</div>';
         chip.onclick = function() { selectArticleFilter(a.article); };
         stripFrag.appendChild(chip);
       });
       strip.appendChild(stripFrag);
+
+      // Papar sub-ringkasan Item Master bagi Article yang dipilih
+      renderItemMasterSubPanel();
 
       const q = (document.getElementById('searchLiveInput').value || '').trim().toUpperCase();
       document.getElementById('clearLiveSearchBtn').classList.toggle('hidden', !q);
@@ -2009,6 +2287,7 @@
 
       const filtered = sortedLots.filter(function(l) {
         if (selectedArticleFilter !== 'ALL' && l.article !== selectedArticleFilter) return false;
+        if (selectedItemMasterFilter !== 'ALL' && String(l.itemMaster || '-').trim().toUpperCase() !== selectedItemMasterFilter) return false;
         if (filterVal === 'fifo_ready' && (l.balance <= 0 || l.isSpecial)) return false;
         if (filterVal === 'special' && !l.isSpecial) return false;
         if (filterVal === 'zero' && l.balance > 0) return false;
@@ -3232,13 +3511,15 @@
       state.articleSummary = [];
       state.draftCart = [];
       fifoTempSkippedLots = [];
+      selectedArticleFilter = 'ALL';
+      selectedItemMasterFilter = 'ALL';
       saveState();
       renderAll();
       pullLiveData({ silent: false, syncTab: true });
     }
 
     // ==========================================
-    // INITIALIZE
+    // INITIALIZE & PWA SERVICE WORKER
     // ==========================================
     try {
       applyTheme();
@@ -3259,6 +3540,7 @@
       console.error('Init error:', e);
       showErrorBanner('Ralat permulaan: ' + e.message);
     }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js').catch(function(err) {
