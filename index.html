@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.5</title>
+  <title>PVD Live Stock V1.6</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -384,6 +384,17 @@
       color: var(--text-muted);
       font-weight: 600;
       margin-top: 2px;
+      line-height: 1.3;
+    }
+    .kpi-plt {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+    .plt-warn-txt {
+      color: var(--amber-text);
+      font-weight: 800;
     }
 
     /* ARTICLE & ITEM MASTER SUMMARY CHIPS */
@@ -401,7 +412,7 @@
       border-radius: 12px;
       padding: 8px 11px;
       text-align: left;
-      min-width: 108px;
+      min-width: 112px;
       color: var(--text);
     }
     .art-chip.active {
@@ -419,11 +430,19 @@
       font-weight: 900;
       margin-top: 2px;
     }
+    .art-chip-plt {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
     .art-chip-sub {
       font-size: 10px;
       color: var(--text-muted);
       font-weight: 600;
       margin-top: 1px;
+      white-space: nowrap;
     }
 
     /* ITEM MASTER SUB-PANEL (RINGKAS & KEMAS) */
@@ -465,8 +484,8 @@
       border-radius: 12px;
       padding: 8px 11px;
       text-align: left;
-      min-width: 136px;
-      max-width: 210px;
+      min-width: 144px;
+      max-width: 220px;
       color: var(--text);
     }
     .im-chip.active {
@@ -578,6 +597,17 @@
       font-size: 11px;
       font-weight: 700;
     }
+    .pallet-remark-bar {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: var(--amber-text);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
 
     .lot-no-big {
       font-size: 19px;
@@ -595,7 +625,7 @@
       border: 1px solid var(--primary-border);
       border-radius: 12px;
       padding: 6px 10px;
-      min-width: 82px;
+      min-width: 88px;
     }
     .lot-card.zero-bal .lot-bal-box {
       background: var(--surface);
@@ -622,6 +652,19 @@
     }
     .lot-card.zero-bal .lot-bal-num { color: var(--amber-text); }
     .lot-card.special-hold .lot-bal-num { color: var(--purple); }
+    .lot-bal-plt {
+      margin-top: 4px;
+      padding-top: 3px;
+      border-top: 1px dashed var(--primary-border);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .lot-bal-plt.partial {
+      color: var(--amber-text);
+      border-top-color: rgba(245, 158, 11, 0.45);
+    }
 
     .lot-meta-line {
       font-size: 11px;
@@ -1009,7 +1052,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.5</div>
+          <div class="logo-badge">V1.6</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1041,16 +1084,19 @@
           <div class="kpi-box primary">
             <div class="kpi-label">Baki Live</div>
             <div id="kpiLiveBal" class="kpi-val mono">0</div>
+            <div id="kpiLivePallet" class="kpi-plt mono">0 plt</div>
             <div class="kpi-sub"><span id="kpiLotCount">0</span> Lot Aktif</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-label">Jumlah Masuk</div>
             <div id="kpiTotalIn" class="kpi-val mono">0</div>
+            <div id="kpiInPallet" class="kpi-sub mono">0 plt</div>
             <div class="kpi-sub">Roll (IN)</div>
           </div>
           <div class="kpi-box danger">
             <div class="kpi-label">Jumlah Keluar</div>
             <div id="kpiTotalOut" class="kpi-val mono">0</div>
+            <div id="kpiOutPallet" class="kpi-sub mono">0 plt</div>
             <div class="kpi-sub">Roll (OUT)</div>
           </div>
         </div>
@@ -1082,6 +1128,7 @@
         <select id="filterLiveSelect" onchange="renderLiveTab()" style="font-weight:700; flex-shrink:0;">
           <option value="all">Semua Aktif</option>
           <option value="fifo_ready">Sedia FIFO</option>
+          <option value="partial_pallet">⚠️ Tak Cukup 22</option>
           <option value="special">🔒 Special / Hold</option>
           <option value="zero">Sedia Tutup (0)</option>
           <option value="AKTIF">Incoming: AKTIF</option>
@@ -1470,14 +1517,15 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.5';
-    const STORAGE_KEY = 'pvd_live_stock_v1_5';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V1.6';
+    const STORAGE_KEY = 'pvd_live_stock_v1_6';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
+    const ROLLS_PER_PALLET = 22;
 
     // ==========================================
-    // UTILITI KESELAMATAN, SUSUNAN FIFO & PARSER ITEM MASTER
+    // UTILITI KESELAMATAN, PENGIRAAN PALLET & PARSER ITEM MASTER
     // ==========================================
     function escapeHtml(val) {
       return String(val === undefined || val === null ? '' : val)
@@ -1490,6 +1538,58 @@
 
     function compareLotNoAsc(a, b) {
       return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    // 1 pallet = 22 Roll; jika baki tidak genap 22 roll, jana remark jelas
+    function calcPalletInfo(rollsRaw) {
+      const rolls = Math.max(0, parseInt(rollsRaw, 10) || 0);
+      const pallets = Math.floor(rolls / ROLLS_PER_PALLET);
+      const rem = rolls % ROLLS_PER_PALLET;
+      const isPartial = rolls > 0 && rem > 0;
+      const isUnderOne = rolls > 0 && pallets === 0;
+
+      if (rolls === 0) {
+        return {
+          pallets: 0,
+          rem: 0,
+          isPartial: false,
+          isUnderOne: false,
+          compactHtml: '0 plt',
+          cardLabel: '0 pallet',
+          remarkText: ''
+        };
+      }
+      if (!isPartial) {
+        return {
+          pallets: pallets,
+          rem: 0,
+          isPartial: false,
+          isUnderOne: false,
+          compactHtml: formatNum(pallets) + ' plt',
+          cardLabel: formatNum(pallets) + ' pallet',
+          remarkText: ''
+        };
+      }
+      if (isUnderOne) {
+        return {
+          pallets: 0,
+          rem: rem,
+          isPartial: true,
+          isUnderOne: true,
+          compactHtml: '<span class="plt-warn-txt">&lt;1 plt (' + rem + 'r)</span>',
+          cardLabel: '< 1 pallet',
+          remarkText: '⚠️ Tak cukup 1 pallet (' + rem + '/22 roll • Loose)'
+        };
+      }
+      return {
+        pallets: pallets,
+        rem: rem,
+        isPartial: true,
+        isUnderOne: false,
+        compactHtml: formatNum(pallets) + ' plt <span class="plt-warn-txt">+' + rem + 'r</span>',
+        cardLabel: formatNum(pallets) + ' plt +' + rem + 'r',
+        remarkText: '⚠️ Tak cukup 1 pallet penuh: ' + formatNum(pallets) + ' pallet + ' + rem + ' roll (baki ' + rem + '/22 roll)'
+      };
     }
 
     function parseItemMasterSpec(itemMaster) {
@@ -2049,8 +2149,11 @@
       const st = state.stats || {};
       const activeCount = st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length;
       const liveBal = st.totalLiveBalance !== undefined ? st.totalLiveBalance : 0;
+      const pInfo = calcPalletInfo(liveBal);
       const spec = document.getElementById('headerSummarySpec');
-      if (spec) spec.textContent = activeCount + ' Lot Aktif • ' + formatNum(liveBal) + ' Roll Baki';
+      if (spec) {
+        spec.innerHTML = activeCount + ' Lot • ' + formatNum(liveBal) + ' Roll (' + pInfo.compactHtml + ')';
+      }
       const liveBadge = document.getElementById('navLiveBadge');
       if (liveBadge) liveBadge.textContent = activeCount;
 
@@ -2062,7 +2165,7 @@
     }
 
     // ==========================================
-    // TAB 1: LIVE BAKI STOK + DRILL-DOWN ITEM MASTER
+    // TAB 1: LIVE BAKI STOK + PALLET & REMARK
     // ==========================================
     function clearLiveSearch() {
       document.getElementById('searchLiveInput').value = '';
@@ -2167,16 +2270,17 @@
       if (imGroups.length > 1) {
         const totalBal = imGroups.reduce(function(acc, g) { return acc + g.balance; }, 0);
         const totalLots = imGroups.reduce(function(acc, g) { return acc + g.lotCount; }, 0);
+        const pAll = calcPalletInfo(totalBal);
         const allImChip = document.createElement('button');
         allImChip.type = 'button';
         allImChip.className = 'im-chip' + (selectedItemMasterFilter === 'ALL' ? ' active' : '');
-        allImChip.style.minWidth = '112px';
+        allImChip.style.minWidth = '126px';
         allImChip.innerHTML =
           '<div class="im-chip-spec">SEMUA JENIS</div>' +
           '<div class="im-chip-full">' + imGroups.length + ' jenis • ' + escapeHtml(selectedArticleFilter) + '</div>' +
           '<div class="im-chip-bottom">' +
             '<span class="im-chip-bal mono">' + formatNum(totalBal) + '</span>' +
-            '<span class="im-chip-sub">' + totalLots + ' lot</span>' +
+            '<span class="im-chip-sub mono">' + pAll.compactHtml + ' • ' + totalLots + ' lot</span>' +
           '</div>';
         allImChip.onclick = function() { resetItemMasterFilter(); };
         frag.appendChild(allImChip);
@@ -2184,6 +2288,7 @@
 
       imGroups.forEach(function(g) {
         const parsed = parseItemMasterSpec(g.itemMaster);
+        const pInfo = calcPalletInfo(g.balance);
         const isActive = selectedItemMasterFilter === g.itemMaster;
         const holdTag = g.specialBalance > 0 ? (' • 🔒' + formatNum(g.specialBalance)) : '';
 
@@ -2195,7 +2300,7 @@
           '<div class="im-chip-full mono">' + escapeHtml(g.itemMaster) + '</div>' +
           '<div class="im-chip-bottom">' +
             '<span class="im-chip-bal mono">' + formatNum(g.balance) + '</span>' +
-            '<span class="im-chip-sub">' + g.lotCount + ' lot' + holdTag + '</span>' +
+            '<span class="im-chip-sub mono">' + pInfo.compactHtml + ' • ' + g.lotCount + ' lot' + holdTag + '</span>' +
           '</div>';
         chip.onclick = function() { selectItemMasterFilter(g.itemMaster); };
         frag.appendChild(chip);
@@ -2206,10 +2311,19 @@
 
     function renderLiveTab() {
       const st = state.stats || {};
-      document.getElementById('kpiLiveBal').textContent = formatNum(st.totalLiveBalance || 0);
+      const liveBal = st.totalLiveBalance || 0;
+      const totIn = st.totalInActive || 0;
+      const totOut = st.totalOutActive || 0;
+
+      document.getElementById('kpiLiveBal').textContent = formatNum(liveBal);
+      document.getElementById('kpiLivePallet').innerHTML = calcPalletInfo(liveBal).compactHtml;
       document.getElementById('kpiLotCount').textContent = st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length;
-      document.getElementById('kpiTotalIn').textContent = formatNum(st.totalInActive || 0);
-      document.getElementById('kpiTotalOut').textContent = formatNum(st.totalOutActive || 0);
+
+      document.getElementById('kpiTotalIn').textContent = formatNum(totIn);
+      document.getElementById('kpiInPallet').innerHTML = calcPalletInfo(totIn).compactHtml;
+
+      document.getElementById('kpiTotalOut').textContent = formatNum(totOut);
+      document.getElementById('kpiOutPallet').innerHTML = calcPalletInfo(totOut).compactHtml;
 
       const hint = document.getElementById('selectedArticleHint');
       if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
@@ -2225,12 +2339,14 @@
       strip.innerHTML = '';
       const stripFrag = document.createDocumentFragment();
 
+      const allPInfo = calcPalletInfo(liveBal);
       const allChip = document.createElement('button');
       allChip.type = 'button';
       allChip.className = 'art-chip' + (selectedArticleFilter === 'ALL' ? ' active' : '');
       allChip.innerHTML =
         '<div class="art-chip-name">SEMUA</div>' +
-        '<div class="art-chip-bal mono">' + formatNum(st.totalLiveBalance || 0) + '</div>' +
+        '<div class="art-chip-bal mono">' + formatNum(liveBal) + '</div>' +
+        '<div class="art-chip-plt mono">' + allPInfo.compactHtml + '</div>' +
         '<div class="art-chip-sub">' + state.activeLots.length + ' lot aktif</div>';
       allChip.onclick = function() {
         selectedArticleFilter = 'ALL';
@@ -2244,12 +2360,14 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'art-chip' + (selectedArticleFilter === a.article ? ' active' : '');
+        const pInfo = calcPalletInfo(a.balance);
         const jenisCount = imCountByArticle[a.article] ? imCountByArticle[a.article].size : 0;
         const jenisSub = jenisCount > 1 ? (' • ' + jenisCount + ' jenis') : '';
         const specSub = (a.specialBalance > 0) ? (' • 🔒' + formatNum(a.specialBalance)) : '';
         chip.innerHTML =
           '<div class="art-chip-name">' + escapeHtml(a.article) + '</div>' +
           '<div class="art-chip-bal mono">' + formatNum(a.balance) + '</div>' +
+          '<div class="art-chip-plt mono">' + pInfo.compactHtml + '</div>' +
           '<div class="art-chip-sub">' + a.lotCount + ' lot' + jenisSub + specSub + '</div>';
         chip.onclick = function() { selectArticleFilter(a.article); };
         stripFrag.appendChild(chip);
@@ -2270,6 +2388,7 @@
         if (selectedArticleFilter !== 'ALL' && l.article !== selectedArticleFilter) return false;
         if (selectedItemMasterFilter !== 'ALL' && String(l.itemMaster || '-').trim().toUpperCase() !== selectedItemMasterFilter) return false;
         if (filterVal === 'fifo_ready' && (l.balance <= 0 || l.isSpecial)) return false;
+        if (filterVal === 'partial_pallet' && !(l.balance > 0 && (l.balance % ROLLS_PER_PALLET !== 0))) return false;
         if (filterVal === 'special' && !l.isSpecial) return false;
         if (filterVal === 'zero' && l.balance > 0) return false;
         if ((filterVal === 'AKTIF' || filterVal === 'ARKIB' || filterVal === 'BAKI_2026') && l.statusIncoming !== filterVal) return false;
@@ -2293,6 +2412,7 @@
         const isZero = lot.balance <= 0;
         const isSpecial = !!lot.isSpecial;
         const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
+        const pInfo = calcPalletInfo(lot.balance);
 
         let incClass = 'pill-aktif';
         if (lot.statusIncoming === 'ARKIB') incClass = 'pill-arkib';
@@ -2306,6 +2426,10 @@
               (lot.specialNote ? ' • ' + escapeHtml(lot.specialNote) : '') +
               (lot.specialBy ? ' • ' + escapeHtml(lot.specialBy) : '') +
             '</div>'
+          : '';
+
+        const palletRemarkHtml = pInfo.remarkText
+          ? '<div class="pallet-remark-bar">' + escapeHtml(pInfo.remarkText) + '</div>'
           : '';
 
         card.innerHTML =
@@ -2326,9 +2450,11 @@
               '<div class="lot-bal-label">' + (isZero ? 'HABIS' : (isSpecial ? 'HOLD' : 'BAKI LIVE')) + '</div>' +
               '<div class="lot-bal-num mono">' + formatNum(lot.balance) + '</div>' +
               '<div style="font-size:10px; color:var(--text-muted); font-weight:700;">roll (' + pct + '%)</div>' +
+              '<div class="lot-bal-plt mono' + (pInfo.isPartial ? ' partial' : '') + '">' + escapeHtml(pInfo.cardLabel) + '</div>' +
             '</div>' +
           '</div>' +
           specialNoteHtml +
+          palletRemarkHtml +
           '<div class="lot-bar-wrap"><div class="lot-bar-fill" style="width:' + pct + '%;"></div></div>' +
           '<div class="lot-footer-row">' +
             '<div class="lot-io-stats">Masuk: <b class="mono">' + formatNum(lot.totalIn) + '</b> • Keluar: <b class="mono" style="color:var(--danger);">' + formatNum(lot.totalOut) + '</b></div>' +
@@ -2388,10 +2514,11 @@
       specialModalLotNo = lotNo;
 
       const isHold = !!lot.isSpecial;
+      const pInfo = calcPalletInfo(lot.balance);
       document.getElementById('specialLotModalTitle').textContent = isHold ? '🔓 Urus Lot Special / Hold' : '🔒 Tandakan Lot Special / Hold';
       document.getElementById('specialLotInfoBox').innerHTML =
         '📦 Lot: <b class="mono">' + escapeHtml(lot.lotNo) + '</b> (' + escapeHtml(lot.article) + ')<br>' +
-        'Baki: <b>' + formatNum(lot.balance) + '</b> roll' + (lot.location ? ' • Lokasi: <b>' + escapeHtml(lot.location) + '</b>' : '') +
+        'Baki: <b>' + formatNum(lot.balance) + '</b> roll (' + escapeHtml(pInfo.cardLabel) + ')' + (lot.location ? ' • Lokasi: <b>' + escapeHtml(lot.location) + '</b>' : '') +
         (isHold ? '<br>Status Semasa: <b>🔒 SPECIAL / HOLD</b>' : '');
 
       document.getElementById('specialLotNoteInput').value = lot.specialNote || '';
@@ -2665,6 +2792,7 @@
         return fifoTempSkippedLots.indexOf(l.lotNo) === -1;
       });
       const effectiveAvail = eligibleLots.reduce(function(a, l) { return a + l.remAvailable; }, 0);
+      const pAvail = calcPalletInfo(effectiveAvail);
 
       infoBox.classList.remove('hidden');
       infoBox.innerHTML =
@@ -2675,6 +2803,7 @@
         '<div style="text-align:right; flex-shrink:0;">' +
           '<div style="font-size:10px; font-weight:800;">SEDIA FIFO</div>' +
           '<div class="mono" style="font-size:17px; font-weight:900;">' + formatNum(effectiveAvail) + ' roll</div>' +
+          '<div class="mono" style="font-size:10px; font-weight:800; color:var(--blue);">' + pAvail.compactHtml + '</div>' +
           (group.specialAvailableTotal > 0 ? '<div style="font-size:10px; color:var(--purple);">🔒 Hold: ' + formatNum(group.specialAvailableTotal) + '</div>' : '') +
         '</div>';
 
@@ -2895,6 +3024,7 @@
       }
       const inDraft = getDraftQtyForLot(lotNo);
       const rem = Math.max(0, lot.balance - inDraft);
+      const pRem = calcPalletInfo(rem);
       box.classList.remove('hidden');
       box.innerHTML =
         '<div style="min-width:0;">' +
@@ -2908,6 +3038,7 @@
         '<div style="text-align:right; flex-shrink:0;">' +
           '<div style="font-size:10px; font-weight:800;">SEDIA KELUAR</div>' +
           '<div class="mono" style="font-size:17px; font-weight:900;">' + formatNum(rem) + ' roll</div>' +
+          '<div class="mono" style="font-size:10px; font-weight:800; color:var(--blue);">' + pRem.compactHtml + '</div>' +
           (inDraft > 0 ? '<div style="font-size:10px;">(Draf: ' + inDraft + ')</div>' : '') +
         '</div>';
     }
