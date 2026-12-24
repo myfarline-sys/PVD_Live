@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.6</title>
+  <title>PVD Live Stock V2.2</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1122,7 +1122,7 @@
       <div class="search-row">
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
-          <input id="searchLiveInput" type="text" oninput="renderLiveTab()" placeholder="Cari No. Lot, Article, Item Master, Location..." />
+          <input id="searchLiveInput" type="text" oninput="debouncedRenderLive()" placeholder="Cari No. Lot, Article, Item Master, Location..." />
           <button type="button" id="clearLiveSearchBtn" class="clear-btn hidden" onclick="clearLiveSearch()">✕</button>
         </div>
         <select id="filterLiveSelect" onchange="renderLiveTab()" style="font-weight:700; flex-shrink:0;">
@@ -1292,7 +1292,7 @@
           <div class="search-row" style="margin-bottom:8px;">
             <div class="search-wrap">
               <span class="search-icon">🔍</span>
-              <input id="searchLogsInput" type="text" oninput="renderLogsList()" placeholder="Cari DO, Lot, Lori/Kontena, Seal, Staff..." />
+              <input id="searchLogsInput" type="text" oninput="debouncedRenderLogs()" placeholder="Cari DO, Lot, Lori/Kontena, Seal, Staff..." />
               <button type="button" id="clearLogsSearchBtn" class="clear-btn hidden" onclick="clearLogsSearch()">✕</button>
             </div>
             <select id="filterLogsJenisSelect" onchange="renderLogsList()" style="font-weight:700; flex-shrink:0;">
@@ -1357,6 +1357,16 @@
             <button type="button" class="btn-secondary" style="padding:8px 10px; font-size:11.5px; color:var(--danger);" onclick="clearOfflineQueue()">Padam Giliran</button>
           </div>
 
+          <div id="dataWarningsBox" class="hidden" style="margin-top:12px; padding:10px; border:1px solid var(--amber); background:var(--amber-soft); border-radius:12px;">
+            <div style="font-size:12px; font-weight:900; color:var(--amber-text); margin-bottom:6px;">⚠️ Amaran Data Stok_Masuk_PVD</div>
+            <div id="dataWarningsList" style="font-size:11.5px; line-height:1.45; color:var(--amber-text);"></div>
+          </div>
+
+          <div id="failedQueueBox" class="hidden" style="margin-top:12px; padding:10px; border:1px solid var(--danger-border); background:var(--danger-soft); border-radius:12px;">
+            <div style="font-size:12px; font-weight:900; color:var(--danger); margin-bottom:6px;">⛔ Transaksi Offline Ditolak Pelayan</div>
+            <div id="failedQueueList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
           <div style="padding-top:10px; margin-top:12px; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <button type="button" class="btn-secondary" onclick="exportLiveSnapshotJSON()">💾 Muat Turun Snapshot</button>
             <button type="button" class="btn-secondary" style="color:var(--danger);" onclick="clearLocalCache()">🧹 Bersihkan Cache</button>
@@ -1402,6 +1412,8 @@
           <label class="field-label">Nama Staff</label>
           <input id="staffNameInput" type="text" autocomplete="off" placeholder="Contoh: NAMA ANDA" style="width:100%; font-weight:800; text-transform:uppercase;" />
         </div>
+        <label style="display:block; font-size:12px; font-weight:800; margin:10px 0 4px;">PIN Staff</label>
+          <input id="staffPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN anda" style="width:100%; font-size:16px; font-weight:800;" />
         <button type="submit" id="btnVerifyStaff" class="btn-primary">✓ Sahkan Nama Staff</button>
       </form>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
@@ -1517,7 +1529,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.6';
+    const APP_VERSION = 'V2.2';
     const STORAGE_KEY = 'pvd_live_stock_v1_6';
     const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
@@ -1706,6 +1718,7 @@
         darkMode: false,
         sheetUrl: DEFAULT_SHEET_URL,
         staffName: '',
+        staffPin: '',
         staffVerified: false,
         lastSyncText: '',
         activeLots: [],
@@ -1723,7 +1736,8 @@
           totalLiveBalance: 0
         },
         draftCart: [],
-        offlineQueue: []
+        offlineQueue: [],
+        failedQueue: []
       };
     }
 
@@ -1745,13 +1759,15 @@
         const merged = Object.assign(base, parsed || {});
         merged.sheetUrl = (merged.sheetUrl && String(merged.sheetUrl).trim()) ? String(merged.sheetUrl).trim() : DEFAULT_SHEET_URL;
         merged.staffName = String(merged.staffName || '').trim().toUpperCase();
-        merged.staffVerified = !!(merged.staffVerified && merged.staffName);
+        merged.staffPin = String(merged.staffPin || '').trim();
+        merged.staffVerified = !!(merged.staffVerified && merged.staffName && merged.staffPin);
         merged.activeLots = Array.isArray(merged.activeLots) ? merged.activeLots : [];
         merged.closedLots = Array.isArray(merged.closedLots) ? merged.closedLots : [];
         merged.recentLogs = Array.isArray(merged.recentLogs) ? merged.recentLogs : [];
         merged.articleSummary = Array.isArray(merged.articleSummary) ? merged.articleSummary : [];
         merged.draftCart = Array.isArray(merged.draftCart) ? merged.draftCart : [];
         merged.offlineQueue = Array.isArray(merged.offlineQueue) ? merged.offlineQueue : [];
+        merged.failedQueue = Array.isArray(merged.failedQueue) ? merged.failedQueue : [];
         return merged;
       } catch (e) {
         return createInitialState();
@@ -1863,6 +1879,8 @@
       if (logoutBtn) logoutBtn.classList.toggle('hidden', !isStaffAuthorized());
       if (titleEl) titleEl.textContent = isStaffAuthorized() ? '👤 Tetapan Staff & Tema' : '🔒 Pengesahan Staff';
       if (inputEl) inputEl.value = state.staffName || '';
+      const pinEl = document.getElementById('staffPinInput');
+      if (pinEl) pinEl.value = '';
 
       if (isStaffAuthorized()) {
         setStaffModalStatus('✓ Disahkan sebagai: ' + state.staffName, 'ok');
@@ -1883,12 +1901,14 @@
     function handleUnauthorized(msg) {
       state.staffVerified = false;
       state.staffName = '';
+      state.staffPin = '';
       state.activeLots = [];
       state.closedLots = [];
       state.recentLogs = [];
       state.articleSummary = [];
       state.draftCart = [];
       state.offlineQueue = [];
+      state.failedQueue = [];
       fifoTempSkippedLots = [];
       selectedArticleFilter = 'ALL';
       selectedItemMasterFilter = 'ALL';
@@ -1904,9 +1924,10 @@
       const inputEl = document.getElementById('staffNameInput');
       const btn = document.getElementById('btnVerifyStaff');
       const rawName = (inputEl ? inputEl.value : '').trim().toUpperCase();
-      if (!rawName) {
+      const rawPin = (document.getElementById('staffPinInput').value || '').trim();
+      if (!rawName || !rawPin) {
         triggerFeedback('error');
-        setStaffModalStatus('Sila masukkan nama Staff anda.', 'err');
+        setStaffModalStatus('Sila masukkan nama Staff dan PIN anda.', 'err');
         return;
       }
 
@@ -1922,7 +1943,12 @@
       setStaffModalStatus('Menyemak pengesahan dengan pelayan...', '');
 
       try {
-        const res = await fetchWithTimeout(buildGetUrl(url, { action: 'verify', staff: rawName }), { method: 'GET', redirect: 'follow' });
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify', staffName: rawName, staffPin: rawPin })
+        });
         const data = await res.json();
         if (!data || !data.ok || !data.verified) {
           triggerFeedback('error');
@@ -1930,7 +1956,9 @@
           return;
         }
         state.staffName = String(data.staffName || rawName).trim().toUpperCase();
+        state.staffPin = rawPin;
         state.staffVerified = true;
+        document.getElementById('staffPinInput').value = '';
         saveState();
         triggerFeedback('tick');
         updateStaffHeaderUI();
@@ -1997,14 +2025,33 @@
       state.lastSyncText = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
       saveState();
       hideErrorBanner();
+      const dw = (state.stats && Array.isArray(state.stats.dataWarnings)) ? state.stats.dataWarnings.length : 0;
+      if (dw > 0) showErrorBanner(dw + ' amaran data dikesan dalam Stok_Masuk_PVD. Semak di Tetapan > Kesihatan.');
       setSyncStatus('synced');
       renderAll();
+    }
+
+    // Ralat di mana kita TIDAK tahu sama ada pelayan sudah menyimpan transaksi
+    // (timeout, rangkaian putus, respons rosak). Selamat dihantar semula kerana txId sama.
+    function isUncertainError(err) {
+      if (!err) return false;
+      if (err.serverRejected || err.unauthorized) return false;
+      return !!err.uncertain || err.name === 'AbortError' || err instanceof TypeError || navigator.onLine === false;
+    }
+
+    // Terangkan keputusan addOutgoing (termasuk transaksi yang sudah wujud / pendua)
+    function describeAddResult(data, fallbackLabel) {
+      const added = data && typeof data.addedCount === 'number' ? data.addedCount : null;
+      const dup = data && typeof data.skippedDuplicates === 'number' ? data.skippedDuplicates : 0;
+      if (added === 0 && dup > 0) return 'ℹ️ Transaksi ini sudah direkod sebelum ini — tidak ditambah semula (tiada pendua)';
+      if (added > 0 && dup > 0) return '✓ ' + added + ' ditambah, ' + dup + ' sudah wujud (dilangkau)';
+      return '✓ Berjaya tolak stok: ' + fallbackLabel;
     }
 
     async function postActionToServer(payload) {
       const url = (state.sheetUrl || '').trim();
       if (!url) throw new Error('URL Google Sheet belum ditetapkan.');
-      const bodyObj = Object.assign({ staffName: state.staffName || '' }, payload || {});
+      const bodyObj = Object.assign({ staffName: state.staffName || '', staffPin: state.staffPin || '' }, payload || {});
       const res = await fetchWithTimeout(url, {
         method: 'POST',
         redirect: 'follow',
@@ -2017,7 +2064,9 @@
       try {
         data = JSON.parse(text);
       } catch (e) {
-        throw new Error('Respons pelayan tidak sah (HTTP ' + res.status + ')');
+        const badErr = new Error('Respons pelayan tidak sah (HTTP ' + res.status + ')');
+        badErr.uncertain = true; // pelayan mungkin sudah memproses permintaan
+        throw badErr;
       }
       if (data && data.unauthorized) {
         handleUnauthorized(data.error);
@@ -2026,7 +2075,10 @@
         throw authErr;
       }
       if (!data || data.ok === false) {
-        throw new Error((data && data.error) ? data.error : 'Pelayan menolak permintaan.');
+        const rejErr = new Error((data && data.error) ? data.error : 'Pelayan menolak permintaan.');
+        // Pelayan menjawab dan menolak secara sah (cth. baki tidak mencukupi): jangan cuba semula
+        rejErr.serverRejected = !!data;
+        throw rejErr;
       }
       return data;
     }
@@ -2050,9 +2102,17 @@
       if (!isSilent) showToast(syncTab ? 'Menarik & mengemas kini tab Baki_Live_PVD...' : 'Menarik data Baki Live...');
 
       try {
-        const params = { staff: state.staffName };
-        if (syncTab) params.action = 'sync_tab';
-        const res = await fetchWithTimeout(buildGetUrl(state.sheetUrl, params), { method: 'GET', redirect: 'follow' });
+        const res = await fetchWithTimeout(state.sheetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: syncTab ? 'refreshSnapshot' : 'pull',
+            fresh: !isSilent,
+            staffName: state.staffName,
+            staffPin: state.staffPin
+          })
+        });
         const data = await res.json();
         if (data && data.unauthorized) {
           handleUnauthorized(data.error);
@@ -2083,20 +2143,49 @@
       isQueueRunning = true;
       setSyncStatus('syncing', 'Hantar Giliran...');
       let allOk = true;
+      const rejectedNow = [];
+      const confirmedExisting = [];
       try {
         while (state.offlineQueue.length > 0) {
           const job = state.offlineQueue[0];
           try {
             const data = await postActionToServer(job.payload);
             state.offlineQueue.shift();
+            saveState();
             applyServerSnapshot(data);
+            if (data && data.addedCount === 0 && data.skippedDuplicates > 0) {
+              confirmedExisting.push(job.label || 'Transaksi');
+            }
           } catch (err) {
+            if (err && err.unauthorized) { allOk = false; break; }
+            if (err && err.serverRejected) {
+              // Ditolak pelayan: alihkan ke senarai gagal supaya tidak menyekat kerja lain
+              state.offlineQueue.shift();
+              state.failedQueue.push({
+                id: job.id,
+                label: job.label,
+                payload: job.payload,
+                error: err.message || 'Ditolak pelayan',
+                failedAt: new Date().toISOString()
+              });
+              rejectedNow.push((job.label || 'Transaksi') + ': ' + (err.message || 'Ditolak'));
+              saveState();
+              allOk = false;
+              continue;
+            }
+            // Ralat rangkaian / sementara: kekalkan dalam giliran, cuba lagi kemudian
             allOk = false;
-            if (err && err.unauthorized) break;
             setSyncStatus('error');
             showErrorBanner('Giliran tertunda gagal dihantar: ' + (err.message || 'Ralat rangkaian'));
             break;
           }
+        }
+        if (confirmedExisting.length) {
+          showToast('✓ Disahkan sudah direkod (tiada pendua): ' + confirmedExisting.join(', '));
+        }
+        if (rejectedNow.length) {
+          triggerFeedback('error');
+          showErrorBanner('⛔ ' + rejectedNow.length + ' transaksi offline DITOLAK pelayan & tidak dihantar: ' + rejectedNow.join(' | ') + '. Semak di Tetapan.');
         }
       } finally {
         isQueueRunning = false;
@@ -2138,11 +2227,12 @@
       if (sub === 'settings') renderSettingsTab();
     }
 
+    // Prestasi: render tab aktif sahaja; tab lain dirender apabila dibuka (switchTab)
     function renderAll() {
       updateHeaderStats();
-      renderLiveTab();
-      renderOutgoingTab();
-      renderHistoryTab();
+      if (currentTab === 'live') renderLiveTab();
+      else if (currentTab === 'out') renderOutgoingTab();
+      else if (currentTab === 'history') renderHistoryTab();
     }
 
     function updateHeaderStats() {
@@ -2309,6 +2399,37 @@
       strip.appendChild(frag);
     }
 
+    const LIST_PAGE_SIZE = 40;
+    let liveRenderLimit = LIST_PAGE_SIZE;
+    let liveFilterSig = '';
+    let logsRenderLimit = LIST_PAGE_SIZE;
+    let logsFilterSig = '';
+    let liveSearchTimer = null;
+    let logsSearchTimer = null;
+
+    function debouncedRenderLive() {
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(renderLiveTab, 200);
+    }
+
+    function debouncedRenderLogs() {
+      clearTimeout(logsSearchTimer);
+      logsSearchTimer = setTimeout(renderLogsList, 200);
+    }
+
+    function buildLoadMoreButton(shown, total, onMore) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'text-align:center; padding:8px 0 4px;';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary';
+      btn.style.cssText = 'width:100%; font-weight:800;';
+      btn.textContent = '⬇️ Tunjuk lagi (' + shown + ' / ' + total + ')';
+      btn.onclick = onMore;
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
     function renderLiveTab() {
       const st = state.stats || {};
       const liveBal = st.totalLiveBalance || 0;
@@ -2399,6 +2520,12 @@
         return true;
       });
 
+      const liveSig = [q, filterVal, selectedArticleFilter, selectedItemMasterFilter].join('|');
+      if (liveSig !== liveFilterSig) {
+        liveFilterSig = liveSig;
+        liveRenderLimit = LIST_PAGE_SIZE;
+      }
+
       const container = document.getElementById('liveLotsContainer');
       container.innerHTML = '';
 
@@ -2408,7 +2535,7 @@
       }
 
       const frag = document.createDocumentFragment();
-      filtered.forEach(function(lot) {
+      filtered.slice(0, liveRenderLimit).forEach(function(lot) {
         const isZero = lot.balance <= 0;
         const isSpecial = !!lot.isSpecial;
         const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
@@ -2504,6 +2631,12 @@
         frag.appendChild(card);
       });
 
+      if (filtered.length > liveRenderLimit) {
+        frag.appendChild(buildLoadMoreButton(liveRenderLimit, filtered.length, function() {
+          liveRenderLimit += LIST_PAGE_SIZE;
+          renderLiveTab();
+        }));
+      }
       container.appendChild(frag);
     }
 
@@ -3172,16 +3305,24 @@
         const data = await postActionToServer(payload);
         triggerFeedback('tick');
         applyServerSnapshot(data);
-        showToast('✓ Berjaya tolak stok: ' + summaryLabel);
+        showToast(describeAddResult(data, summaryLabel));
         return true;
       } catch (err) {
         console.error('submitOutgoing error:', err);
         if (err && err.unauthorized) return false;
-        if (navigator.onLine === false || (err && err.name === 'AbortError') || String(err.message || '').indexOf('Failed to fetch') !== -1) {
-          state.offlineQueue.push({ id: generateTxId(), label: summaryLabel, payload: payload });
+        if (isUncertainError(err)) {
+          // txId dalam payload kekal sama, jadi hantar semula adalah selamat (pelayan langkau pendua)
+          const wasOffline = navigator.onLine === false;
+          state.offlineQueue.push({ id: generateTxId(), label: summaryLabel, payload: payload, uncertain: !wasOffline });
           saveState();
           setSyncStatus('error');
-          showToast('📡 Offline — disimpan dalam giliran untuk dihantar automatik');
+          if (wasOffline) {
+            showToast('📡 Offline — disimpan dalam giliran untuk dihantar automatik');
+          } else {
+            showToast('⏳ Tiada jawapan jelas daripada pelayan. Transaksi mungkin sudah direkod — akan disahkan semula automatik (tiada pendua).');
+            setTimeout(function() { drainOfflineQueue(); }, 5000);
+          }
+          renderSettingsTab();
           return true;
         }
         triggerFeedback('error');
@@ -3307,6 +3448,12 @@
       const totalRolls = filtered.reduce(function(a, b) { return a + (parseInt(b.qtyOut, 10) || 0); }, 0);
       document.getElementById('logsSummaryCount').textContent = filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll';
 
+      const logsSig = [q, document.getElementById('filterLogsJenisSelect').value].join('|');
+      if (logsSig !== logsFilterSig) {
+        logsFilterSig = logsSig;
+        logsRenderLimit = LIST_PAGE_SIZE;
+      }
+
       const container = document.getElementById('logsListContainer');
       container.innerHTML = '';
       if (!filtered.length) {
@@ -3315,7 +3462,7 @@
       }
 
       const frag = document.createDocumentFragment();
-      filtered.forEach(function(r) {
+      filtered.slice(0, logsRenderLimit).forEach(function(r) {
         const transportHtml = (r.truckNo || r.sealNo)
           ? ('<br>' +
               (r.truckNo ? '🚚 <b class="mono">' + escapeHtml(r.truckNo) + '</b>' : '') +
@@ -3354,6 +3501,12 @@
         div.querySelector('[data-del-tx]').onclick = function() { deleteTxNow(r.txId); };
         frag.appendChild(div);
       });
+      if (filtered.length > logsRenderLimit) {
+        frag.appendChild(buildLoadMoreButton(logsRenderLimit, filtered.length, function() {
+          logsRenderLimit += LIST_PAGE_SIZE;
+          renderLogsList();
+        }));
+      }
       container.appendChild(frag);
     }
 
@@ -3567,8 +3720,72 @@
       document.getElementById('healthActiveLots').textContent = (st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length) + ' lot';
       document.getElementById('healthSpecialLots').textContent = specialCount + ' lot';
       document.getElementById('healthClosedLots').textContent = (st.closedLotsCount !== undefined ? st.closedLotsCount : state.closedLots.length) + ' lot';
-      document.getElementById('healthOfflineQueue').textContent = state.offlineQueue.length + ' kerja';
-      document.getElementById('queueControlRow').classList.toggle('hidden', state.offlineQueue.length === 0);
+      document.getElementById('healthOfflineQueue').textContent = state.offlineQueue.length + ' kerja' + (state.failedQueue.length ? (' • ' + state.failedQueue.length + ' ditolak') : '');
+      document.getElementById('queueControlRow').classList.toggle('hidden', state.offlineQueue.length === 0 && state.failedQueue.length === 0);
+      renderFailedQueue();
+      renderDataWarnings();
+    }
+
+    function renderDataWarnings() {
+      const box = document.getElementById('dataWarningsBox');
+      const list = document.getElementById('dataWarningsList');
+      if (!box || !list) return;
+      const w = (state.stats && Array.isArray(state.stats.dataWarnings)) ? state.stats.dataWarnings : [];
+      box.classList.toggle('hidden', w.length === 0);
+      list.innerHTML = w.map(function(t) { return '• ' + escapeHtml(t); }).join('<br>');
+    }
+
+    function renderFailedQueue() {
+      const box = document.getElementById('failedQueueBox');
+      const list = document.getElementById('failedQueueList');
+      if (!box || !list) return;
+      list.innerHTML = '';
+      box.classList.toggle('hidden', state.failedQueue.length === 0);
+      state.failedQueue.forEach(function(job) {
+        const items = (job.payload && Array.isArray(job.payload.items)) ? job.payload.items : [];
+        const detail = items.map(function(it) { return escapeHtml(it.lotNo) + ': ' + escapeHtml(it.qtyOut) + ' roll'; }).join('<br>');
+        const div = document.createElement('div');
+        div.style.cssText = 'background:var(--surface); border:1px solid var(--danger-border); border-radius:10px; padding:8px; font-size:11.5px; line-height:1.4;';
+        div.innerHTML =
+          '<div style="font-weight:800;">' + escapeHtml(job.label || 'Transaksi') + '</div>' +
+          (detail ? '<div class="mono" style="color:var(--text-muted);">' + detail + '</div>' : '') +
+          '<div style="color:var(--danger); font-weight:700; margin:4px 0;">Sebab: ' + escapeHtml(job.error || '-') + '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>';
+        const row = div.lastChild;
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-primary';
+        retryBtn.style.cssText = 'padding:6px 8px; font-size:11px;';
+        retryBtn.textContent = '↻ Cuba Semula';
+        retryBtn.onclick = function() { retryFailedJob(job.id); };
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-secondary';
+        delBtn.style.cssText = 'padding:6px 8px; font-size:11px; color:var(--danger);';
+        delBtn.textContent = '🗑️ Buang';
+        delBtn.onclick = function() { discardFailedJob(job.id); };
+        row.appendChild(retryBtn);
+        row.appendChild(delBtn);
+        list.appendChild(div);
+      });
+    }
+
+    function retryFailedJob(jobId) {
+      const idx = state.failedQueue.findIndex(function(j) { return j.id === jobId; });
+      if (idx === -1) return;
+      const job = state.failedQueue.splice(idx, 1)[0];
+      // txId dikekalkan, jadi pelayan tidak akan merekod pendua jika ia pernah diterima
+      state.offlineQueue.push({ id: job.id, label: job.label, payload: job.payload });
+      saveState();
+      renderSettingsTab();
+      drainOfflineQueue();
+    }
+
+    function discardFailedJob(jobId) {
+      if (!confirm('Buang transaksi ditolak ini? Ia tidak akan dihantar lagi.')) return;
+      state.failedQueue = state.failedQueue.filter(function(j) { return j.id !== jobId; });
+      saveState();
+      renderSettingsTab();
     }
 
     function saveWebhookUrl() {
@@ -3586,6 +3803,7 @@
     function clearOfflineQueue() {
       if (!confirm('Padam semua transaksi dalam giliran offline?')) return;
       state.offlineQueue = [];
+      state.failedQueue = [];
       saveState();
       setSyncStatus('synced');
       renderSettingsTab();
