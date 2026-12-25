@@ -380,6 +380,69 @@
     }
 
     /* KPI GRID */
+    .kpi-card {
+      padding: 10px 12px;
+    }
+    .kpi-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 6px 2px;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      border-radius: 10px;
+    }
+    .kpi-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .kpi-toggle-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .kpi-collapsed-summary {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 99px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .kpi-toggle-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .kpi-toggle-chevron {
+      display: inline-block;
+      font-size: 13px;
+      line-height: 1;
+      transition: transform 0.18s ease;
+    }
+    .kpi-card.is-collapsed .kpi-toggle-chevron {
+      transform: rotate(180deg);
+    }
+    .kpi-collapsible-body {
+      margin-top: 8px;
+    }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1103,6 +1166,7 @@
 
     @media (max-width: 390px) {
       .form-grid-2 { grid-template-columns: 1fr; }
+      .kpi-toggle-label { display: none; }
     }
   </style>
 </head>
@@ -1148,25 +1212,43 @@
   <main>
     <!-- ==================== TAB 1: LIVE BAKI STOK ==================== -->
     <section id="tab-live">
-      <div class="card">
-        <div class="kpi-grid">
-          <div class="kpi-box primary">
-            <div class="kpi-label">Baki Live</div>
-            <div id="kpiLiveBal" class="kpi-val mono">0</div>
-            <div id="kpiLivePallet" class="kpi-plt mono">0 plt</div>
-            <div class="kpi-sub"><span id="kpiLotCount">0</span> Lot Aktif</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">Jumlah Masuk</div>
-            <div id="kpiTotalIn" class="kpi-val mono">0</div>
-            <div id="kpiInPallet" class="kpi-sub mono">0 plt</div>
-            <div class="kpi-sub">Roll (IN)</div>
-          </div>
-          <div class="kpi-box danger">
-            <div class="kpi-label">Jumlah Keluar</div>
-            <div id="kpiTotalOut" class="kpi-val mono">0</div>
-            <div id="kpiOutPallet" class="kpi-sub mono">0 plt</div>
-            <div class="kpi-sub">Roll (OUT)</div>
+      <div class="card kpi-card" id="kpiCard">
+        <button
+          type="button"
+          id="btnToggleKpi"
+          class="kpi-toggle-btn"
+          aria-expanded="true"
+          aria-controls="kpiCollapsibleBody"
+        >
+          <span class="kpi-toggle-left">
+            <span class="kpi-toggle-title">📊 Ringkasan KPI</span>
+            <span id="kpiCollapsedSummary" class="kpi-collapsed-summary mono hidden">0 roll • 0 plt</span>
+          </span>
+          <span class="kpi-toggle-right">
+            <span id="kpiToggleLabel" class="kpi-toggle-label">Sembunyi</span>
+            <span id="kpiToggleChevron" class="kpi-toggle-chevron" aria-hidden="true">▴</span>
+          </span>
+        </button>
+        <div id="kpiCollapsibleBody" class="kpi-collapsible-body">
+          <div class="kpi-grid">
+            <div class="kpi-box primary">
+              <div class="kpi-label">Baki Live</div>
+              <div id="kpiLiveBal" class="kpi-val mono">0</div>
+              <div id="kpiLivePallet" class="kpi-plt mono">0 plt</div>
+              <div class="kpi-sub"><span id="kpiLotCount">0</span> Lot Aktif</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Jumlah Masuk</div>
+              <div id="kpiTotalIn" class="kpi-val mono">0</div>
+              <div id="kpiInPallet" class="kpi-sub mono">0 plt</div>
+              <div class="kpi-sub">Roll (IN)</div>
+            </div>
+            <div class="kpi-box danger">
+              <div class="kpi-label">Jumlah Keluar</div>
+              <div id="kpiTotalOut" class="kpi-val mono">0</div>
+              <div id="kpiOutPallet" class="kpi-sub mono">0 plt</div>
+              <div class="kpi-sub">Roll (OUT)</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1968,9 +2050,11 @@
     function createInitialState() {
       return {
         darkMode: false,
+        kpiCollapsed: false,
         sheetUrl: DEFAULT_SHEET_URL,
         staffName: '',
-        staffPin: '',
+        sessionToken: '',
+        sessionExpiresAt: 0,
         staffVerified: false,
         lastSyncText: '',
         activeLots: [],
@@ -2013,11 +2097,23 @@
         const base = createInitialState();
         if (!raw) return mergePendingBackupIntoState(base);
         const parsed = JSON.parse(raw);
+        const hadLegacyPin = !!(parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, 'staffPin') && parsed.staffPin);
         const merged = Object.assign(base, parsed || {});
+        delete merged.staffPin;
+
+        merged.kpiCollapsed = !!merged.kpiCollapsed;
         merged.sheetUrl = (merged.sheetUrl && String(merged.sheetUrl).trim()) ? String(merged.sheetUrl).trim() : DEFAULT_SHEET_URL;
         merged.staffName = String(merged.staffName || '').trim().toUpperCase();
-        merged.staffPin = String(merged.staffPin || '').trim();
-        merged.staffVerified = !!(merged.staffVerified && merged.staffName && merged.staffPin);
+        merged.sessionToken = String(merged.sessionToken || '').trim();
+        merged.sessionExpiresAt = Number(merged.sessionExpiresAt || 0) || 0;
+
+        const tokenExpired = !!(merged.sessionExpiresAt && Date.now() >= merged.sessionExpiresAt);
+        if (tokenExpired) {
+          merged.sessionToken = '';
+          merged.sessionExpiresAt = 0;
+        }
+        merged.staffVerified = !!(merged.staffVerified && merged.staffName && merged.sessionToken && !tokenExpired);
+
         merged.activeLots = Array.isArray(merged.activeLots) ? merged.activeLots : [];
         merged.closedLots = Array.isArray(merged.closedLots) ? merged.closedLots : [];
         merged.recentLogs = Array.isArray(merged.recentLogs) ? merged.recentLogs : [];
@@ -2027,7 +2123,14 @@
         merged.failedQueue = Array.isArray(merged.failedQueue) ? merged.failedQueue : [];
         merged.pendingNeedsReview = !!merged.pendingNeedsReview;
         merged.pendingPrevStaff = String(merged.pendingPrevStaff || '').trim().toUpperCase();
-        return mergePendingBackupIntoState(merged);
+
+        const hydrated = mergePendingBackupIntoState(merged);
+        if (hadLegacyPin) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
+          } catch (e) {}
+        }
+        return hydrated;
       } catch (e) {
         return mergePendingBackupIntoState(createInitialState());
       }
@@ -2060,12 +2163,18 @@
     }
 
     function saveState() {
+      if (!state.staffVerified) {
+        state.sessionToken = '';
+        state.sessionExpiresAt = 0;
+      }
       if (!hasPendingWork(state) && isStaffAuthorized()) {
         state.pendingNeedsReview = false;
         state.pendingPrevStaff = '';
       }
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const persisted = Object.assign({}, state);
+        delete persisted.staffPin;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
       } catch (e) {
         showErrorBanner('Storan pelayar hampir penuh.');
       }
@@ -2097,7 +2206,11 @@
     // PENGESAHAN STAFF (GATE)
     // ==========================================
     function isStaffAuthorized() {
-      return !!(state.staffVerified && state.staffName && state.staffName.trim() && state.staffPin && state.staffPin.trim());
+      if (!(state.staffVerified && state.staffName && state.staffName.trim())) return false;
+      const token = String(state.sessionToken || '').trim();
+      if (!token) return false;
+      if (state.sessionExpiresAt && Date.now() >= Number(state.sessionExpiresAt)) return false;
+      return true;
     }
 
     function updateStaffHeaderUI() {
@@ -2280,9 +2393,17 @@
           setStaffModalStatus('⛔ ' + ((data && data.error) ? data.error : 'Nama Staff atau PIN tidak sah.'), 'err');
           return;
         }
+        const issuedToken = String(data.sessionToken || '').trim();
+        if (!issuedToken) {
+          triggerFeedback('error');
+          setStaffModalStatus('⛔ Pelayan belum memulangkan token sesi. Kemas kini Code.gs untuk sokongan sessionToken.', 'err');
+          return;
+        }
         mergePendingBackupIntoState(state);
         state.staffName = String(data.staffName || rawName).trim().toUpperCase();
-        state.staffPin = rawPin;
+        state.sessionToken = issuedToken;
+        state.sessionExpiresAt = Number(data.sessionExpiresAt || 0) || 0;
+        delete state.staffPin;
         state.staffVerified = true;
         document.getElementById('staffPinInput').value = '';
 
@@ -2411,7 +2532,7 @@
       const isReadAction = (actionName === 'pull' || actionName === 'getLogs' || actionName === 'verify');
       const timeoutMs = timeoutOverrideMs || (isReadAction ? FETCH_TIMEOUT_MS : WRITE_FETCH_TIMEOUT_MS);
 
-      const bodyObj = Object.assign({ staffName: state.staffName || '', staffPin: state.staffPin || '' }, payload || {});
+      const bodyObj = Object.assign({ staffName: state.staffName || '', sessionToken: state.sessionToken || '' }, payload || {});
       const res = await fetchWithTimeout(url, {
         method: 'POST',
         redirect: 'follow',
@@ -2471,7 +2592,7 @@
             action: syncTab ? 'refreshSnapshot' : 'pull',
             fresh: !isSilent,
             staffName: state.staffName,
-            staffPin: state.staffPin
+            sessionToken: state.sessionToken
           })
         }, syncTab ? WRITE_FETCH_TIMEOUT_MS : FETCH_TIMEOUT_MS);
         const data = await res.json();
@@ -2632,6 +2753,33 @@
     // ==========================================
     // TAB 1: LIVE BAKI STOK + PALLET & REMARK
     // ==========================================
+    function applyKpiCollapseUI() {
+      const collapsed = !!state.kpiCollapsed;
+      const card = document.getElementById('kpiCard');
+      const btn = document.getElementById('btnToggleKpi');
+      const body = document.getElementById('kpiCollapsibleBody');
+      const summary = document.getElementById('kpiCollapsedSummary');
+      const label = document.getElementById('kpiToggleLabel');
+
+      if (card) card.classList.toggle('is-collapsed', collapsed);
+      if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (body) body.classList.toggle('hidden', collapsed);
+      if (summary) summary.classList.toggle('hidden', !collapsed);
+      if (label) label.textContent = collapsed ? 'Buka' : 'Sembunyi';
+    }
+
+    function toggleKpiPanel() {
+      state.kpiCollapsed = !state.kpiCollapsed;
+      applyKpiCollapseUI();
+      triggerFeedback('tick');
+      saveState();
+    }
+
+    function bindKpiToggleEvents() {
+      const btn = document.getElementById('btnToggleKpi');
+      if (btn) btn.addEventListener('click', toggleKpiPanel);
+    }
+
     function clearLiveSearch() {
       document.getElementById('searchLiveInput').value = '';
       renderLiveTab();
@@ -2820,6 +2968,12 @@
 
       document.getElementById('kpiTotalOut').textContent = formatNum(totOut);
       document.getElementById('kpiOutPallet').innerHTML = calcPalletInfo(totOut).compactHtml;
+
+      const collapsedSummaryEl = document.getElementById('kpiCollapsedSummary');
+      if (collapsedSummaryEl) {
+        collapsedSummaryEl.innerHTML = formatNum(liveBal) + ' roll • ' + calcPalletInfo(liveBal).compactHtml;
+      }
+      applyKpiCollapseUI();
 
       const hint = document.getElementById('selectedArticleHint');
       if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
@@ -4573,10 +4727,12 @@
     // ==========================================
     try {
       bindStaffModalEvents();
+      bindKpiToggleEvents();
       attachStrictIntKeyGuard(document.getElementById('fifoQtyInput'));
       attachStrictIntKeyGuard(document.getElementById('outQtyInput'));
       attachStrictIntKeyGuard(document.getElementById('editTxQtyInput'));
       applyTheme();
+      applyKpiCollapseUI();
       updateStaffHeaderUI();
       setOutgoingJenis('KELUAR');
       setOutgoingMode('fifo');
