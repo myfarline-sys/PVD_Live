@@ -75,6 +75,10 @@
  flex-direction: column;
  overscroll-behavior-y: contain;
  }
+ body.app-locked header {
+ pointer-events: none;
+ opacity: 0.45;
+ }
  body.app-locked main,
  body.app-locked nav.bottom-nav {
  visibility: hidden;
@@ -656,6 +660,21 @@
  border-color: rgba(245, 158, 11, 0.6);
  background: var(--amber-soft);
  }
+ .lot-card.neg-bal {
+ border: 1.5px solid var(--danger);
+ background: var(--danger-soft);
+ }
+ .lot-card.neg-bal .lot-bal-box {
+ background: var(--surface);
+ border-color: var(--danger-border);
+ }
+ .lot-card.neg-bal .lot-bal-label,
+ .lot-card.neg-bal .lot-bal-num {
+ color: var(--danger);
+ }
+ .lot-card.neg-bal .lot-bar-fill {
+ background: var(--danger);
+ }
  .lot-card.special-hold {
  border: 1.5px solid var(--purple);
  background: var(--purple-soft);
@@ -708,6 +727,17 @@
  color: var(--amber-text);
  font-size: 11px;
  font-weight: 700;
+ line-height: 1.35;
+ }
+ .neg-remark-bar {
+ margin-top: 6px;
+ padding: 6px 8px;
+ border-radius: 8px;
+ background: rgba(225, 29, 72, 0.12);
+ border: 1px dashed var(--danger);
+ color: var(--danger);
+ font-size: 11px;
+ font-weight: 800;
  line-height: 1.35;
  }
 
@@ -1441,7 +1471,7 @@
  <option value="zero">Sedia Tutup (0)</option>
  <option value="AKTIF">Incoming: AKTIF</option>
  <option value="ARKIB">Incoming: ARKIB</option>
- <option value="BAKI_2026">Stok: BAKI_2026</option>
+ <option value="BAKI_PREFIX">Stok: BAKI Awal (BAKI_*)</option>
  </select>
  </div>
 
@@ -1692,10 +1722,14 @@
  <!-- SUB-TAB B: LOT SELESAI -->
  <div id="hist-panel-closed" class="hidden">
  <div class="card" style="padding:12px;">
+ <div class="search-row" style="margin-bottom:8px;">
  <div class="search-wrap">
  <span class="search-icon">🔍</span>
  <input id="searchClosedInput" type="text" oninput="renderClosedLotsList()" placeholder="Cari Lot selesai / Article / Fail Arkib..." />
  </div>
+ <button type="button" id="btnReloadClosedLots" class="btn-secondary msum-btn-compact" onclick="reloadClosedLotsNow()" title="Muat semula senarai Lot Selesai">🔄</button>
+ </div>
+ <div id="closedLotsSummaryCount" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">0 lot selesai</div>
  </div>
  <div id="closedLotsContainer"></div>
  </div>
@@ -1840,7 +1874,7 @@
  <button type="button" class="btn-icon" onclick="closeEditTxModal()">✕</button>
  </div>
  <div id="editTxLotBanner" class="selected-lot-preview" style="margin-bottom:10px;"></div>
- <form id="editTxForm" novalidate onsubmit="saveEditTxModal(event)">
+ <form id="editTxForm" onsubmit="saveEditTxModal(event)">
  <div class="form-grid-2">
  <div>
  <label class="field-label">Tarikh</label>
@@ -1930,6 +1964,8 @@
 
  <script>
  const APP_VERSION = 'V2.4';
+ const EXPECTED_SERVER_VERSION = 'LIVE-' + APP_VERSION;
+ const MAX_PERSISTED_CLOSED_LOTS = 50;
  const STORAGE_KEY = 'pvd_live_stock_v1_6';
  const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
  const PENDING_BACKUP_KEY = 'pvd_live_stock_pending_v1';
@@ -1948,6 +1984,37 @@
  .replace(/>/g, '&gt;')
  .replace(/"/g, '&quot;')
  .replace(/'/g, '&#39;');
+ }
+
+ function sanitizeTsvCell(val) {
+ return String(val === undefined || val === null ? '' : val)
+ .replace(/[\r\n\t]+/g, ' ')
+ .trim();
+ }
+
+ async function parseServerJsonResponse(res) {
+ const text = await res.text();
+ try {
+ return JSON.parse(text);
+ } catch (e) {
+ const badErr = new Error('Respons pelayan tidak sah (HTTP ' + (res && res.status ? res.status : '?') + ')');
+ badErr.uncertain = true;
+ throw badErr;
+ }
+ }
+
+ function checkServerVersionMismatch(data) {
+ const srvVer = String((data && data.version) || '').trim();
+ if (!srvVer || srvVer === EXPECTED_SERVER_VERSION) return;
+ if (serverVersionWarned === srvVer) return;
+ serverVersionWarned = srvVer;
+ showErrorBanner('Versi pelayan (' + srvVer + ') berbeza daripada aplikasi (' + APP_VERSION + '). Sila semak deployment Code.gs atau muat semula aplikasi.');
+ }
+
+ function showNotifyWarningIfAny(data) {
+ if (data && data.notifyWarning) {
+ showErrorBanner('Rekod disimpan ke Sheet, tetapi notifikasi memberi amaran: ' + data.notifyWarning);
+ }
  }
 
  function compareLotNoAsc(a, b) {
@@ -2416,6 +2483,14 @@
  let selectedMonthlySummaryMonth = '';
  let currentMonthlySummaryView = 'months';
  let selectedLogsMonthFilter = '';
+ let lastKnownDateISO = getTodayISO();
+ let outDateManuallyEdited = false;
+ let serverVersionWarned = '';
+ let closedLotsLoaded = false;
+ let closedLotsLoading = false;
+ let closedLotsLastError = '';
+ let closedRenderLimit = LIST_PAGE_SIZE;
+ let closedFilterSig = '';
 
  function resetExtraLogsCache() {
  extraFetchedLogs = [];
@@ -2443,11 +2518,71 @@
  try {
  const persisted = Object.assign({}, state);
  delete persisted.staffPin;
+ // Hadkan rekod closedLots dalam localStorage supaya tidak memenuhi kuota 5MB sepanjang 2027
+ if (Array.isArray(persisted.closedLots) && persisted.closedLots.length > MAX_PERSISTED_CLOSED_LOTS) {
+ persisted.closedLots = persisted.closedLots.slice(0, MAX_PERSISTED_CLOSED_LOTS);
+ }
  localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
  } catch (e) {
  showErrorBanner('Storan pelayar hampir penuh.');
  }
  syncPendingBackupStorage();
+ }
+
+ function checkDateYearRollover(triggerSource) {
+ const todayISO = getTodayISO();
+ if (todayISO === lastKnownDateISO) return false;
+
+ const prevDateISO = lastKnownDateISO;
+ const prevYear = prevDateISO.slice(0, 4);
+ const newYear = todayISO.slice(0, 4);
+ const prevMonth = prevDateISO.slice(0, 7);
+ const newMonth = todayISO.slice(0, 7);
+ lastKnownDateISO = todayISO;
+
+ const dateEl = document.getElementById('outDateInput');
+ if (dateEl && (!outDateManuallyEdited || !dateEl.value || dateEl.value === prevDateISO)) {
+ dateEl.value = todayISO;
+ outDateManuallyEdited = false;
+ }
+
+ if (newYear !== prevYear) {
+ monthlySummaryCacheByYear = {};
+ archiveLogsCacheByYear = {};
+ archiveMetaByYear = {};
+ monthlySummaryLastError = '';
+ archiveLogsLastError = '';
+ selectedMonthlySummaryYear = newYear;
+ selectedMonthlySummaryMonth = '';
+ selectedArchiveLogsYear = newYear;
+ selectedLogsMonthFilter = '';
+ setOutgoingJenis(currentOutgoingJenis);
+
+ if (currentTab === 'history' && currentHistSubTab === 'logs') {
+ updateLogsScopeUI();
+ renderMonthlySummaryCard();
+ renderLogsList();
+ if (!state.monthlySummaryCollapsed && isStaffAuthorized()) {
+ ensureMonthlySummaryLoaded(newYear, true);
+ }
+ if (currentLogsScope !== 'active' && isStaffAuthorized()) {
+ ensureArchiveLogsLoaded(newYear, false);
+ }
+ }
+ showToast('📅 Tahun bertukar ke ' + newYear + ' — tarikh & ringkasan disegarkan');
+ } else if (newMonth !== prevMonth) {
+ monthlySummaryCacheByYear = {};
+ if (selectedMonthlySummaryMonth === prevMonth) {
+ selectedMonthlySummaryMonth = '';
+ }
+ if (currentTab === 'history' && currentHistSubTab === 'logs') {
+ renderMonthlySummaryCard();
+ if (!state.monthlySummaryCollapsed && isStaffAuthorized()) {
+ ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), true);
+ }
+ }
+ }
+ return true;
  }
 
  function showToast(msg) {
@@ -2486,8 +2621,14 @@
  const tag = document.getElementById('headerStaffTag');
  const btn = document.getElementById('btnHeaderStaff');
  const themeBtn = document.getElementById('btnToggleThemeInModal');
+ const authorized = isStaffAuthorized();
 
- if (isStaffAuthorized()) {
+ ['header', 'main', 'nav.bottom-nav'].forEach(function(sel) {
+ const el = document.querySelector(sel);
+ if (el) el.inert = !authorized;
+ });
+
+ if (authorized) {
  if (tag) {
  tag.textContent = '👤 ' + state.staffName;
  tag.classList.remove('unverified');
@@ -2599,16 +2740,26 @@
 
  state.staffVerified = false;
  state.staffName = '';
- state.staffPin = '';
+ state.sessionToken = '';
+ state.sessionExpiresAt = 0;
+ delete state.staffPin;
  state.activeLots = [];
  state.closedLots = [];
  state.recentLogs = [];
  state.articleSummary = [];
  resetExtraLogsCache();
+ closedLotsLoaded = false;
+ closedLotsLoading = false;
+ closedLotsLastError = '';
  fifoTempSkippedLots = [];
  selectedArticleFilter = 'ALL';
  selectedItemMasterFilter = 'ALL';
  selectedLogsMonthFilter = '';
+
+ try { closeEditTxModal(); } catch (e) {}
+ try { closeCloseLotModal(); } catch (e) {}
+ try { closeSpecialLotModal(); } catch (e) {}
+ try { closeClosedLotDoModal(); } catch (e) {}
 
  saveState();
  updateStaffHeaderUI();
@@ -2657,7 +2808,8 @@
  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
  body: JSON.stringify({ action: 'verify', staffName: rawName, staffPin: rawPin })
  }, FETCH_TIMEOUT_MS);
- const data = await res.json();
+ const data = await parseServerJsonResponse(res);
+ checkServerVersionMismatch(data);
  if (!data || !data.ok || !data.verified) {
  triggerFeedback('error');
  setStaffModalStatus('⛔ ' + ((data && data.error) ? data.error : 'Nama Staff atau PIN tidak sah.'), 'err');
@@ -2750,12 +2902,29 @@
 
  function applyServerSnapshot(data) {
  if (!data) return;
+ checkServerVersionMismatch(data);
+ const prevClosedCount = (state.stats && typeof state.stats.closedLotsCount === 'number')
+ ? state.stats.closedLotsCount
+ : (state.closedLots || []).length;
+
  if (Array.isArray(data.activeLots)) {
  state.activeLots = data.activeLots.slice().sort(function(a, b) {
  return compareLotNoAsc(a.lotNo, b.lotNo);
  });
  }
- if (Array.isArray(data.closedLots)) state.closedLots = data.closedLots;
+ const isLazyClosed = !!(data.stats && data.stats.closedLotsLazy);
+ if (Array.isArray(data.closedLots) && !isLazyClosed) {
+ state.closedLots = data.closedLots;
+ closedLotsLoaded = true;
+ closedLotsLastError = '';
+ } else if (isLazyClosed) {
+ const nextClosedCount = (data.stats && typeof data.stats.closedLotsCount === 'number')
+ ? data.stats.closedLotsCount
+ : prevClosedCount;
+ if (data.closedLotNo || nextClosedCount !== prevClosedCount) {
+ closedLotsLoaded = false;
+ }
+ }
  if (Array.isArray(data.recentLogs)) state.recentLogs = data.recentLogs;
  if (Array.isArray(data.articleSummary)) state.articleSummary = data.articleSummary;
  if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
@@ -2769,6 +2938,7 @@
  } else if (dw > 0) {
  showErrorBanner(dw + ' amaran data dikesan dalam Stok_Masuk_PVD. Semak di Tetapan > Kesihatan.');
  }
+ showNotifyWarningIfAny(data);
  setSyncStatus(state.offlineQueue.length > 0 ? 'error' : 'synced');
  renderAll();
  }
@@ -2785,6 +2955,9 @@
  function describeAddResult(data, fallbackLabel) {
  const added = data && typeof data.addedCount === 'number' ? data.addedCount : null;
  const dup = data && typeof data.skippedDuplicates === 'number' ? data.skippedDuplicates : 0;
+ if (added === 0 && dup > 0 && data && data.alreadyClosed) {
+ return 'ℹ️ Transaksi ini sudah direkod & lot telah ditutup/diarkibkan (tiada pendua)';
+ }
  if (added === 0 && dup > 0) return 'ℹ️ Transaksi ini sudah direkod sebelum ini — tidak ditambah semula (tiada pendua)';
  if (added > 0 && dup > 0) return '✓ ' + added + ' ditambah, ' + dup + ' sudah wujud (dilangkau)';
  return '✓ Berjaya tolak stok: ' + fallbackLabel;
@@ -2792,7 +2965,11 @@
 
  async function postActionToServer(payload, timeoutOverrideMs) {
  if (!isStaffAuthorized()) {
- const authErr = new Error('Sesi belum disahkan. Sila log masuk semula.');
+ const expMsg = state.staffVerified
+ ? 'Sesi 24 jam telah tamat tempoh. Sila log masuk semula.'
+ : 'Sesi belum disahkan. Sila log masuk semula.';
+ handleUnauthorized(expMsg);
+ const authErr = new Error(expMsg);
  authErr.unauthorized = true;
  throw authErr;
  }
@@ -2800,9 +2977,12 @@
  if (!url) throw new Error('URL Google Sheet belum ditetapkan.');
  const actionName = String((payload && payload.action) || 'addOutgoing').trim();
  const isReadAction = (actionName === 'pull' || actionName === 'getLogs' || actionName === 'getArchiveLogs' || actionName === 'getClosedLots' || actionName === 'getMonthlySummary' || actionName === 'verify');
+ const isWriteSnapshotAction = (actionName === 'addOutgoing' || actionName === 'editOutgoing' || actionName === 'deleteOutgoing' || actionName === 'toggleLotHold' || actionName === 'closeLot');
  const timeoutMs = timeoutOverrideMs || (isReadAction ? FETCH_TIMEOUT_MS : WRITE_FETCH_TIMEOUT_MS);
 
- const bodyObj = Object.assign({ staffName: state.staffName || '', sessionToken: state.sessionToken || '' }, payload || {});
+ const defaults = { staffName: state.staffName || '', sessionToken: state.sessionToken || '' };
+ if (isWriteSnapshotAction) defaults.omitClosedLots = true;
+ const bodyObj = Object.assign(defaults, payload || {});
  const res = await fetchWithTimeout(url, {
  method: 'POST',
  redirect: 'follow',
@@ -2810,15 +2990,8 @@
  body: JSON.stringify(bodyObj)
  }, timeoutMs);
 
- const text = await res.text();
- let data = null;
- try {
- data = JSON.parse(text);
- } catch (e) {
- const badErr = new Error('Respons pelayan tidak sah (HTTP ' + res.status + ')');
- badErr.uncertain = true; // pelayan mungkin sudah memproses permintaan
- throw badErr;
- }
+ const data = await parseServerJsonResponse(res);
+ checkServerVersionMismatch(data);
  if (data && data.unauthorized) {
  handleUnauthorized(data.error);
  const authErr = new Error(data.error || 'Akses ditolak');
@@ -2829,6 +3002,7 @@
  const rejErr = new Error((data && data.error) ? data.error : 'Pelayan menolak permintaan.');
  // Pelayan menjawab dan menolak secara sah (cth. baki tidak mencukupi): jangan cuba semula
  rejErr.serverRejected = !!data;
+ rejErr.alreadyClosed = !!(data && data.alreadyClosed);
  throw rejErr;
  }
  return data;
@@ -2839,7 +3013,11 @@
  const syncTab = !!(opts && opts.syncTab);
  const skipQueueDrain = !!(opts && opts.skipQueueDrain);
  if (!isStaffAuthorized()) {
- if (!isSilent) openStaffModal(true);
+ if (state.staffVerified) {
+ handleUnauthorized('Sesi 24 jam telah tamat tempoh. Sila log masuk semula.');
+ } else if (!isSilent) {
+ openStaffModal(true);
+ }
  return;
  }
 
@@ -2861,11 +3039,13 @@
  body: JSON.stringify({
  action: syncTab ? 'refreshSnapshot' : 'pull',
  fresh: !isSilent,
+ omitClosedLots: true,
  staffName: state.staffName,
  sessionToken: state.sessionToken
  })
  }, syncTab ? WRITE_FETCH_TIMEOUT_MS : FETCH_TIMEOUT_MS);
- const data = await res.json();
+ const data = await parseServerJsonResponse(res);
+ checkServerVersionMismatch(data);
  if (data && data.unauthorized) {
  handleUnauthorized(data.error);
  return;
@@ -2972,6 +3152,7 @@
  // ==========================================
  function switchTab(tab) {
  if (!requireStaff()) return;
+ checkDateYearRollover('switchTab');
  currentTab = tab;
  ['live', 'out', 'history'].forEach(function(t) {
  document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -2983,6 +3164,7 @@
  }
 
  function switchHistorySubTab(sub) {
+ checkDateYearRollover('switchHistorySubTab');
  currentHistSubTab = sub;
  ['logs', 'closed', 'settings'].forEach(function(s) {
  document.getElementById('subtab-' + s).classList.toggle('active', s === sub);
@@ -2992,15 +3174,24 @@
  updateLogsScopeUI();
  renderMonthlySummaryCard();
  renderLogsList();
+ if (!state.monthlySummaryCollapsed) {
  ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), false);
+ }
  if (currentLogsScope !== 'active') {
  const yearKey = ensureArchiveYearSelected();
- if (!Array.isArray(archiveLogsCacheByYear[yearKey]) && archiveLogsLoadingKey !== yearKey && !archiveLogsLastError) {
- ensureArchiveLogsLoaded(yearKey, false);
+ const incNext = shouldIncludeNextYearArchive(yearKey);
+ const cacheKey = getArchiveCacheKey(yearKey, incNext);
+ if (!Array.isArray(archiveLogsCacheByYear[cacheKey]) && archiveLogsLoadingKey !== cacheKey && !archiveLogsLastError) {
+ ensureArchiveLogsLoaded(yearKey, false, { includeNextYear: incNext });
  }
  }
  }
- if (sub === 'closed') renderClosedLotsList();
+ if (sub === 'closed') {
+ renderClosedLotsList();
+ if (!closedLotsLoaded && !closedLotsLoading && !closedLotsLastError) {
+ ensureClosedLotsLoaded(false);
+ }
+ }
  if (sub === 'settings') renderSettingsTab();
  }
 
@@ -3321,8 +3512,9 @@
  if (filterVal === 'fifo_ready' && (l.balance <= 0 || l.isSpecial)) return false;
  if (filterVal === 'partial_pallet' && !(l.balance > 0 && (l.balance % ROLLS_PER_PALLET !== 0))) return false;
  if (filterVal === 'special' && !l.isSpecial) return false;
- if (filterVal === 'zero' && l.balance > 0) return false;
- if ((filterVal === 'AKTIF' || filterVal === 'ARKIB' || filterVal === 'BAKI_2026') && l.statusIncoming !== filterVal) return false;
+ if (filterVal === 'zero' && l.balance !== 0) return false;
+ if ((filterVal === 'AKTIF' || filterVal === 'ARKIB') && l.statusIncoming !== filterVal) return false;
+ if (filterVal === 'BAKI_PREFIX' && !/^BAKI_/i.test(String(l.statusIncoming || ''))) return false;
  if (q) {
  const hay = (l.lotNo + ' ' + l.article + ' ' + l.itemMaster + ' ' + l.description + ' ' + l.location + ' ' + l.length + ' ' + (l.specialNote || '')).toUpperCase();
  if (hay.indexOf(q) === -1) return false;
@@ -3346,7 +3538,8 @@
 
  const frag = document.createDocumentFragment();
  filtered.slice(0, liveRenderLimit).forEach(function(lot) {
- const isZero = lot.balance <= 0;
+ const isNeg = lot.balance < 0;
+ const isZero = lot.balance === 0;
  const isSpecial = !!lot.isSpecial;
  const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
  const pInfo = calcPalletInfo(lot.balance);
@@ -3354,16 +3547,20 @@
 
  let incClass = 'pill-aktif';
  if (lot.statusIncoming === 'ARKIB') incClass = 'pill-arkib';
- else if (lot.statusIncoming === 'BAKI_2026') incClass = 'pill-baki2026';
+ else if (/^BAKI_/i.test(String(lot.statusIncoming || ''))) incClass = 'pill-baki2026';
 
  const card = document.createElement('div');
- card.className = 'lot-card' + (isZero ? ' zero-bal' : (isSpecial ? ' special-hold' : ''));
+ card.className = 'lot-card' + (isNeg ? ' neg-bal' : (isZero ? ' zero-bal' : (isSpecial ? ' special-hold' : '')));
 
  const specialNoteHtml = isSpecial
  ? '<div class="special-note-bar">🔒 SPECIAL / HOLD (Dilangkau Auto-FIFO)' +
  (lot.specialNote ? ' • ' + escapeHtml(lot.specialNote) : '') +
  (lot.specialBy ? ' • ' + escapeHtml(lot.specialBy) : '') +
  '</div>'
+ : '';
+
+ const negRemarkHtml = isNeg
+ ? '<div class="neg-remark-bar">⛔ AMARAN BAKI NEGATIF (' + formatNum(lot.balance) + ' roll). Sila semak Stok_Masuk_PVD atau sunting/padam rekod keluar sebelum tutup lot.</div>'
  : '';
 
  const palletRemarkHtml = pInfo.remarkText
@@ -3389,12 +3586,13 @@
  '<div class="lot-meta-line">' + escapeHtml(lot.description) + '</div>' +
  '</div>' +
  '<div class="lot-bal-box">' +
- '<div class="lot-bal-label">' + (isZero ? 'HABIS' : (isSpecial ? 'HOLD' : 'BAKI LIVE')) + '</div>' +
+ '<div class="lot-bal-label">' + (isNeg ? 'NEGATIF' : (isZero ? 'HABIS' : (isSpecial ? 'HOLD' : 'BAKI LIVE'))) + '</div>' +
  '<div class="lot-bal-num mono">' + formatNum(lot.balance) + '</div>' +
  '<div style="font-size:10px; color:var(--text-muted); font-weight:700;">roll (' + pct + '%)</div>' +
  '<div class="lot-bal-plt mono' + (pInfo.isPartial ? ' partial' : '') + '">' + escapeHtml(pInfo.cardLabel) + '</div>' +
  '</div>' +
  '</div>' +
+ negRemarkHtml +
  specialNoteHtml +
  palletRemarkHtml +
  queuedRemarkHtml +
@@ -3406,7 +3604,7 @@
 
  const actionsBox = card.querySelector('[data-lot-actions]');
 
- if (!isZero) {
+ if (!isZero && !isNeg) {
  const holdBtn = document.createElement('button');
  holdBtn.type = 'button';
  holdBtn.className = isSpecial ? 'btn-sm-purple' : 'btn-secondary';
@@ -3434,7 +3632,7 @@
  closeBtn.textContent = '🗄️ Tutup & Arkib';
  closeBtn.onclick = function() { openCloseLotModal(lot.lotNo); };
  actionsBox.appendChild(closeBtn);
- } else {
+ } else if (!isNeg) {
  const outBtn = document.createElement('button');
  outBtn.type = 'button';
  outBtn.className = 'btn-sm-danger';
@@ -3576,13 +3774,14 @@
  btnP.classList.toggle('active', currentOutgoingJenis === 'PELARASAN');
  btnP.classList.toggle('amber', currentOutgoingJenis === 'PELARASAN');
 
+ const curYr = new Date().getFullYear();
  if (currentOutgoingJenis === 'PELARASAN') {
  doLbl.textContent = 'Rujukan Pelarasan';
- doInp.placeholder = 'Contoh: KELUAR DIS 2026';
+ doInp.placeholder = 'Contoh: KELUAR DIS ' + (curYr - 1);
  setOutgoingMode('manual');
  } else {
  doLbl.textContent = 'No. DO / Order';
- doInp.placeholder = 'Contoh: DO-2027-001';
+ doInp.placeholder = 'Contoh: DO-' + curYr + '-001';
  }
  }
 
@@ -4213,6 +4412,7 @@
  try {
  const data = await postActionToServer(payload);
  triggerFeedback('tick');
+ outDateManuallyEdited = false;
  applyServerSnapshot(data);
  showToast(describeAddResult(data, summaryLabel));
  return true;
@@ -4347,8 +4547,11 @@
  }
 
  function renderOutgoingTab() {
+ checkDateYearRollover('renderOutgoingTab');
  const dateEl = document.getElementById('outDateInput');
- if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
+ if (dateEl && (!dateEl.value || !outDateManuallyEdited)) {
+ dateEl.value = getTodayISO();
+ }
 
  if (currentOutgoingMode === 'fifo') {
  populateFifoSpecDropdown();
@@ -4668,17 +4871,21 @@
  updateLogsScopeUI();
  renderMonthlySummaryCard();
  renderLogsList();
- await ensureArchiveLogsLoaded(yr, false);
+ await ensureArchiveLogsLoaded(yr, false, { includeNextYear: true });
+ if (state.stats && state.stats.logsTruncated && !extraLogsLoadedAll && navigator.onLine !== false && isStaffAuthorized()) {
+ await fetchLogsFromServer({ all: true, month: monthKey }, '⏳ Menarik baki log aktif bagi ' + formatMonthKeyLabel(monthKey) + '...');
+ renderLogsList();
+ }
  showToast('📅 Menapis log: ' + formatMonthKeyLabel(monthKey) + ' (Aktif + Arkib)');
  }
 
- function filterLogsBySummaryArticle(articleCode) {
+ async function filterLogsBySummaryArticle(articleCode) {
  const clean = String(articleCode || '').trim().toUpperCase();
  if (!clean) return;
  const searchEl = document.getElementById('searchLogsInput');
  if (searchEl) searchEl.value = clean;
  if (selectedMonthlySummaryMonth && selectedMonthlySummaryMonth !== 'YTD') {
- filterLogsBySummaryMonth(selectedMonthlySummaryMonth);
+ await filterLogsBySummaryMonth(selectedMonthlySummaryMonth);
  return;
  }
  currentLogsScope = 'all';
@@ -4686,7 +4893,11 @@
  triggerFeedback('tick');
  updateLogsScopeUI();
  renderLogsList();
- ensureArchiveLogsLoaded(selectedArchiveLogsYear, false);
+ await ensureArchiveLogsLoaded(selectedArchiveLogsYear, false, { includeNextYear: true });
+ if (state.stats && state.stats.logsTruncated && !extraLogsLoadedAll && navigator.onLine !== false && isStaffAuthorized()) {
+ await fetchLogsFromServer({ all: true, query: clean }, '⏳ Menarik baki log aktif bagi ' + clean + '...');
+ renderLogsList();
+ }
  showToast('🏷️ Menapis log Article: ' + clean);
  }
 
@@ -4766,9 +4977,12 @@
  ' <button type="button" onclick="reloadMonthlySummaryNow()" style="background:transparent; color:var(--danger); text-decoration:underline; font-size:11px; padding:0 4px;">Cuba Semula</button>';
  } else if (data) {
  const archFilesCount = Array.isArray(data.archiveFilesRead) ? data.archiveFilesRead.length : 0;
+ const undatedCount = parseInt(data.undatedSkipped, 10) || 0;
+ const undatedNote = undatedCount > 0 ? (' • ⚠️ ' + formatNum(undatedCount) + ' rekod tanpa tarikh sah dilangkau') : '';
  statusEl.textContent = focusLabel + ': ' + formatNum(focus.totalRolls) + ' roll (' +
  'Aktif: ' + formatNum(focus.activeRolls || 0) + ' • Arkib: ' + formatNum(focus.archivedRolls || 0) +
- ') • ' + archFilesCount + ' fail arkib disemak';
+ ') • ' + archFilesCount + ' fail arkib disemak' + undatedNote;
+ if (undatedCount > 0) statusEl.classList.add('is-err');
  } else {
  statusEl.textContent = 'Tekan 🔄 untuk memuat ringkasan pengeluaran ' + yr + '.';
  }
@@ -4889,10 +5103,10 @@
  if (currentMonthlySummaryView === 'months') {
  lines.push(['Bulan', 'DO_Keluar_Roll', 'Pelarasan_Roll', 'Jumlah_Roll', 'Aktif_Roll', 'Arkib_Roll', 'Bil_DO', 'Bil_Transaksi', 'Bil_Lot'].join('\t'));
  (data.months || []).forEach(function(m) {
- lines.push([m.label, m.keluarRolls, m.pelarasanRolls, m.totalRolls, m.activeRolls, m.archivedRolls, m.uniqueDoCount, m.txCount, m.lotCount].join('\t'));
+ lines.push([m.label, m.keluarRolls, m.pelarasanRolls, m.totalRolls, m.activeRolls, m.archivedRolls, m.uniqueDoCount, m.txCount, m.lotCount].map(sanitizeTsvCell).join('\t'));
  });
  const y = data.ytd;
- lines.push(['YTD ' + yr, y.keluarRolls, y.pelarasanRolls, y.totalRolls, y.activeRolls, y.archivedRolls, y.uniqueDoCount, y.txCount, y.lotCount].join('\t'));
+ lines.push(['YTD ' + yr, y.keluarRolls, y.pelarasanRolls, y.totalRolls, y.activeRolls, y.archivedRolls, y.uniqueDoCount, y.txCount, y.lotCount].map(sanitizeTsvCell).join('\t'));
  } else {
  const selMonthObj = (selectedMonthlySummaryMonth && selectedMonthlySummaryMonth !== 'YTD')
  ? ((data.months || []).find(function(m) { return m.monthKey === selectedMonthlySummaryMonth; }) || null)
@@ -4901,9 +5115,9 @@
  const periodLbl = selMonthObj ? selMonthObj.label : ('YTD ' + yr);
  lines.push(['Tempoh', 'Article', 'DO_Keluar_Roll', 'Pelarasan_Roll', 'Jumlah_Roll', 'Bil_DO', 'Bil_Transaksi', 'Bil_Lot'].join('\t'));
  (focus.articles || []).forEach(function(a) {
- lines.push([periodLbl, a.article, a.keluarRolls, a.pelarasanRolls, a.totalRolls, a.uniqueDoCount, a.txCount, a.lotCount].join('\t'));
+ lines.push([periodLbl, a.article, a.keluarRolls, a.pelarasanRolls, a.totalRolls, a.uniqueDoCount, a.txCount, a.lotCount].map(sanitizeTsvCell).join('\t'));
  });
- lines.push([periodLbl, 'JUMLAH', focus.keluarRolls, focus.pelarasanRolls, focus.totalRolls, focus.uniqueDoCount, focus.txCount, focus.lotCount].join('\t'));
+ lines.push([periodLbl, 'JUMLAH', focus.keluarRolls, focus.pelarasanRolls, focus.totalRolls, focus.uniqueDoCount, focus.txCount, focus.lotCount].map(sanitizeTsvCell).join('\t'));
  }
 
  await copyTextToClipboard(lines.join('\n'));
@@ -5006,44 +5220,69 @@
  await ensureArchiveLogsLoaded(selectedArchiveLogsYear, false);
  }
 
+ function shouldIncludeNextYearArchive(yearKey) {
+ const y = String(yearKey || '').trim();
+ if (!/^\d{4}$/.test(y)) return false;
+ return !!(selectedLogsMonthFilter && selectedLogsMonthFilter.slice(0, 4) === y);
+ }
+
+ function getArchiveCacheKey(yearKey, includeNextYear) {
+ const y = String(yearKey || 'ALL').trim() || 'ALL';
+ return (includeNextYear && /^\d{4}$/.test(y)) ? (y + '+next') : y;
+ }
+
  async function reloadCurrentArchiveLogs() {
  if (!requireStaff()) return;
  const yearKey = ensureArchiveYearSelected();
+ const incNext = shouldIncludeNextYearArchive(yearKey);
  delete archiveLogsCacheByYear[yearKey];
+ delete archiveLogsCacheByYear[getArchiveCacheKey(yearKey, true)];
  archiveLogsLastError = '';
- await ensureArchiveLogsLoaded(yearKey, true);
+ await ensureArchiveLogsLoaded(yearKey, true, { includeNextYear: incNext });
  }
 
- async function ensureArchiveLogsLoaded(yearKey, forceReload) {
+ async function ensureArchiveLogsLoaded(yearKey, forceReload, opts) {
  const key = String(yearKey || ensureArchiveYearSelected()).trim() || 'ALL';
- if (!forceReload && Array.isArray(archiveLogsCacheByYear[key])) {
+ const includeNextYear = !!(opts && opts.includeNextYear) || shouldIncludeNextYearArchive(key);
+ const cacheKey = getArchiveCacheKey(key, includeNextYear);
+ if (!forceReload && Array.isArray(archiveLogsCacheByYear[cacheKey])) {
  renderLogsList();
- return archiveLogsCacheByYear[key];
+ return archiveLogsCacheByYear[cacheKey];
  }
- if (!isStaffAuthorized()) return null;
+ if (!isStaffAuthorized()) {
+ if (state.staffVerified) {
+ handleUnauthorized('Sesi 24 jam telah tamat tempoh. Sila log masuk semula.');
+ }
+ return null;
+ }
  if (navigator.onLine === false) {
  archiveLogsLastError = 'Peranti sedang offline — rekod arkib memerlukan sambungan internet.';
  renderLogsList();
  return null;
  }
- if (archiveLogsLoadingKey === key) return null;
+ if (archiveLogsLoadingKey === cacheKey) return null;
 
- archiveLogsLoadingKey = key;
+ archiveLogsLoadingKey = cacheKey;
  archiveLogsLastError = '';
  const reloadBtn = document.getElementById('btnReloadArchiveLogs');
  if (reloadBtn) reloadBtn.disabled = true;
  renderLogsList();
 
  try {
- const data = await postActionToServer({
+ const reqPayload = {
  action: 'getArchiveLogs',
  year: key,
  all: true
- }, FETCH_TIMEOUT_MS);
+ };
+ if (includeNextYear && /^\d{4}$/.test(key)) {
+ reqPayload.includeNextYearArchive = true;
+ }
+ const data = await postActionToServer(reqPayload, FETCH_TIMEOUT_MS);
  const list = (data && Array.isArray(data.logs)) ? data.logs : [];
- archiveLogsCacheByYear[key] = list;
- archiveMetaByYear[key] = {
+ archiveLogsCacheByYear[cacheKey] = list;
+ archiveMetaByYear[cacheKey] = {
  year: (data && data.year) || key,
+ includeNextYearArchive: includeNextYear,
  availableYears: (data && Array.isArray(data.availableYears)) ? data.availableYears : [],
  archiveFiles: (data && Array.isArray(data.archiveFiles)) ? data.archiveFiles : [],
  totalArchiveLogs: (data && typeof data.totalArchiveLogs === 'number') ? data.totalArchiveLogs : list.length
@@ -5117,7 +5356,11 @@
  return getCombinedActiveLogs();
  }
  const yearKey = ensureArchiveYearSelected();
- const archived = Array.isArray(archiveLogsCacheByYear[yearKey]) ? archiveLogsCacheByYear[yearKey] : [];
+ const incNext = shouldIncludeNextYearArchive(yearKey);
+ const prefKey = getArchiveCacheKey(yearKey, incNext);
+ const archived = Array.isArray(archiveLogsCacheByYear[prefKey])
+ ? archiveLogsCacheByYear[prefKey]
+ : (Array.isArray(archiveLogsCacheByYear[yearKey]) ? archiveLogsCacheByYear[yearKey] : []);
  if (currentLogsScope === 'archive') {
  return archived;
  }
@@ -5194,15 +5437,24 @@
  updateLogsScopeUI();
  renderMonthlySummaryCard();
  renderLogsList();
+ if (!state.monthlySummaryCollapsed) {
  ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), false);
+ }
  if (currentLogsScope !== 'active') {
  const yearKey = ensureArchiveYearSelected();
- if (!Array.isArray(archiveLogsCacheByYear[yearKey]) && archiveLogsLoadingKey !== yearKey && !archiveLogsLastError) {
- ensureArchiveLogsLoaded(yearKey, false);
+ const incNext = shouldIncludeNextYearArchive(yearKey);
+ const cacheKey = getArchiveCacheKey(yearKey, incNext);
+ if (!Array.isArray(archiveLogsCacheByYear[cacheKey]) && archiveLogsLoadingKey !== cacheKey && !archiveLogsLastError) {
+ ensureArchiveLogsLoaded(yearKey, false, { includeNextYear: incNext });
  }
  }
  }
- if (currentHistSubTab === 'closed') renderClosedLotsList();
+ if (currentHistSubTab === 'closed') {
+ renderClosedLotsList();
+ if (!closedLotsLoaded && !closedLotsLoading && !closedLotsLastError) {
+ ensureClosedLotsLoaded(false);
+ }
+ }
  if (currentHistSubTab === 'settings') renderSettingsTab();
  }
 
@@ -5298,14 +5550,19 @@
  const q = (document.getElementById('searchLogsInput').value || '').trim();
  document.getElementById('clearLogsSearchBtn').classList.toggle('hidden', !q);
  const yearKey = currentLogsScope === 'active' ? '' : ensureArchiveYearSelected();
- const isLoadingArchive = currentLogsScope !== 'active' && archiveLogsLoadingKey === yearKey;
+ const incNext = currentLogsScope !== 'active' && shouldIncludeNextYearArchive(yearKey);
+ const archiveCacheKey = currentLogsScope === 'active' ? '' : getArchiveCacheKey(yearKey, incNext);
+ const isLoadingArchive = currentLogsScope !== 'active' && archiveLogsLoadingKey === archiveCacheKey;
  const filtered = getFilteredLogs();
  const totalRolls = filtered.reduce(function(a, b) { return a + (parseInt(b.qtyOut, 10) || 0); }, 0);
  const isTruncatedActive = !!(currentLogsScope !== 'archive' && state.stats && state.stats.logsTruncated && !extraLogsLoadedAll);
  const totalServerLogs = (state.stats && state.stats.activeOutRows) ? state.stats.activeOutRows : filtered.length;
+ const yearLabel = yearKey === 'ALL'
+ ? 'Semua Tahun'
+ : (incNext ? (yearKey + '/' + (parseInt(yearKey, 10) + 1)) : yearKey);
  const scopeLabel = currentLogsScope === 'archive'
- ? ('Arkib ' + (yearKey === 'ALL' ? 'Semua Tahun' : yearKey))
- : (currentLogsScope === 'all' ? ('Aktif + Arkib ' + (yearKey === 'ALL' ? 'Semua Tahun' : yearKey)) : 'Aktif');
+ ? ('Arkib ' + yearLabel)
+ : (currentLogsScope === 'all' ? ('Aktif + Arkib ' + yearLabel) : 'Aktif');
  const truncHint = isTruncatedActive ? (' • Aktif terhad 200/' + formatNum(totalServerLogs)) : '';
  document.getElementById('logsSummaryCount').textContent =
  scopeLabel + ': ' + filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll' + truncHint;
@@ -5422,8 +5679,10 @@
 
  if (currentLogsScope !== 'active') {
  const yearKey = ensureArchiveYearSelected();
- if (!Array.isArray(archiveLogsCacheByYear[yearKey]) && navigator.onLine !== false && isStaffAuthorized()) {
- await ensureArchiveLogsLoaded(yearKey, false);
+ const incNext = shouldIncludeNextYearArchive(yearKey);
+ const cacheKey = getArchiveCacheKey(yearKey, incNext);
+ if (!Array.isArray(archiveLogsCacheByYear[cacheKey]) && navigator.onLine !== false && isStaffAuthorized()) {
+ await ensureArchiveLogsLoaded(yearKey, false, { includeNextYear: incNext });
  rows = getFilteredLogs();
  }
  }
@@ -5434,9 +5693,16 @@
  jenis: jenisFilter === 'all' ? '' : jenisFilter,
  query: q
  };
+ if (selectedLogsMonthFilter) {
+ reqParams.month = selectedLogsMonthFilter;
+ }
  if (currentLogsScope === 'all') {
+ const yrKey = ensureArchiveYearSelected();
  reqParams.scope = 'all';
- reqParams.year = ensureArchiveYearSelected();
+ reqParams.year = yrKey;
+ if (shouldIncludeNextYearArchive(yrKey)) {
+ reqParams.includeNextYearArchive = true;
+ }
  }
  const data = await fetchLogsFromServer(reqParams, '⏳ Menarik rekod penuh untuk eksport TSV...');
  if (data && Array.isArray(data.logs)) {
@@ -5464,7 +5730,7 @@
  if (includeSourceCol) {
  cols.push(r.isArchived ? ('ARKIB ' + (r.archiveYear || '')).trim() : 'AKTIF');
  }
- return cols.join('\t');
+ return cols.map(sanitizeTsvCell).join('\t');
  });
  const tsv = header + '\n' + lines.join('\n');
  await copyTextToClipboard(tsv);
@@ -5503,6 +5769,14 @@
  async function saveEditTxModal(ev) {
  if (ev) ev.preventDefault();
  if (!requireStaff() || !editingTxId) return;
+ const editDateEl = document.getElementById('editTxDateInput');
+ const editDateVal = String((editDateEl && editDateEl.value) || '').trim();
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(editDateVal)) {
+ triggerFeedback('error');
+ showToast('Sila pilih tarikh yang sah (YYYY-MM-DD)');
+ if (editDateEl) editDateEl.focus();
+ return;
+ }
  const editQtyEl = document.getElementById('editTxQtyInput');
  const editQtyWarn = document.getElementById('editTxQtyWarn');
  const qtyState = readStrictQtyInput(editQtyEl);
@@ -5570,9 +5844,11 @@
  if (!requireStaff()) return;
  const lot = state.activeLots.find(function(l) { return l.lotNo === lotNo; });
  if (!lot) return;
- if (lot.balance > 0) {
+ if (lot.balance !== 0) {
  triggerFeedback('error');
- showToast('Hanya lot berbaki 0 boleh ditutup.');
+ showToast(lot.balance < 0
+ ? ('Baki lot negatif (' + formatNum(lot.balance) + ' roll) — betulkan rekod sebelum tutup lot.')
+ : 'Hanya lot berbaki 0 boleh ditutup.');
  return;
  }
  closingLotNo = lotNo;
@@ -5668,6 +5944,7 @@
  action: 'getArchiveLogs',
  lotNo: lotObj.lotNo,
  archiveUrl: lotObj.pautanArkib || '',
+ expectedTxCount: parseInt(lotObj.bilTransaksi, 10) || 0,
  all: true
  }, FETCH_TIMEOUT_MS);
  const logs = (data && Array.isArray(data.logs)) ? data.logs : [];
@@ -5750,30 +6027,129 @@
  }
  const header = ['Date', 'DO_No', 'Article', 'Item_Master', 'Description', 'Lot_No', 'Lenght', 'Location', 'Qty_Out', 'Jenis', 'Staff', 'Catatan', 'No_Lori_Kontena', 'No_Seal'].join('\t');
  const lines = rows.map(function(r) {
- return [r.dateDisplay || r.date, r.doNo, r.article, r.itemMaster, r.description, r.lotNo, r.length, r.location, r.qtyOut, r.jenis, r.staff, r.note, r.truckNo || '', r.sealNo || ''].join('\t');
+ return [r.dateDisplay || r.date, r.doNo, r.article, r.itemMaster, r.description, r.lotNo, r.length, r.location, r.qtyOut, r.jenis, r.staff, r.note, r.truckNo || '', r.sealNo || ''].map(sanitizeTsvCell).join('\t');
  });
  await copyTextToClipboard(header + '\n' + lines.join('\n'));
  triggerFeedback('tick');
  showToast('✓ ' + rows.length + ' baris DO arkib disalin (TSV)');
  }
 
+ async function ensureClosedLotsLoaded(forceReload) {
+ if (!forceReload && closedLotsLoaded) {
+ renderClosedLotsList();
+ return state.closedLots;
+ }
+ if (!isStaffAuthorized()) {
+ if (state.staffVerified) {
+ handleUnauthorized('Sesi 24 jam telah tamat tempoh. Sila log masuk semula.');
+ }
+ return null;
+ }
+ if (closedLotsLoading) return null;
+ if (navigator.onLine === false) {
+ closedLotsLastError = 'Peranti sedang offline — memaparkan senarai Lot Selesai terakhir yang tersimpan.';
+ renderClosedLotsList();
+ return state.closedLots;
+ }
+
+ closedLotsLoading = true;
+ closedLotsLastError = '';
+ const btn = document.getElementById('btnReloadClosedLots');
+ if (btn) btn.disabled = true;
+ renderClosedLotsList();
+
+ try {
+ const data = await postActionToServer({
+ action: 'getClosedLots',
+ all: true
+ }, FETCH_TIMEOUT_MS);
+ const list = (data && Array.isArray(data.closedLots)) ? data.closedLots : [];
+ state.closedLots = list;
+ closedLotsLoaded = true;
+ if (state.stats && typeof data.totalClosedLots === 'number') {
+ state.stats.closedLotsCount = data.totalClosedLots;
+ }
+ saveState();
+ if (forceReload) {
+ triggerFeedback('tick');
+ showToast('✓ Senarai Lot Selesai dimuatkan (' + formatNum(list.length) + ' lot)');
+ }
+ return list;
+ } catch (err) {
+ console.error('ensureClosedLotsLoaded error:', err);
+ if (!(err && err.unauthorized)) {
+ closedLotsLastError = (err && err.message) ? err.message : 'Gagal memuat senarai Lot Selesai.';
+ }
+ return null;
+ } finally {
+ closedLotsLoading = false;
+ if (btn) btn.disabled = false;
+ if (currentTab === 'history' && currentHistSubTab === 'closed') {
+ renderClosedLotsList();
+ }
+ if (currentTab === 'history' && currentHistSubTab === 'settings') {
+ renderSettingsTab();
+ }
+ }
+ }
+
+ async function reloadClosedLotsNow() {
+ if (!requireStaff()) return;
+ closedLotsLoaded = false;
+ closedLotsLastError = '';
+ await ensureClosedLotsLoaded(true);
+ }
+
  function renderClosedLotsList() {
  const q = (document.getElementById('searchClosedInput').value || '').trim().toUpperCase();
  const filtered = state.closedLots.filter(function(c) {
  if (!q) return true;
- const hay = (c.lotNo + ' ' + c.article + ' ' + c.itemMaster + ' ' + c.failArkib + ' ' + c.ditutupOleh).toUpperCase();
+ const hay = (c.lotNo + ' ' + c.article + ' ' + c.itemMaster + ' ' + c.failArkib + ' ' + c.ditutupOleh + ' ' + (c.catatan || '')).toUpperCase();
  return hay.indexOf(q) !== -1;
  });
 
+ const summaryEl = document.getElementById('closedLotsSummaryCount');
+ if (summaryEl) {
+ const totalSrv = (state.stats && typeof state.stats.closedLotsCount === 'number') ? state.stats.closedLotsCount : state.closedLots.length;
+ summaryEl.textContent = closedLotsLoading
+ ? '⏳ Memuat senarai Lot Selesai daripada pelayan...'
+ : ('Dipapar: ' + formatNum(filtered.length) + ' / ' + formatNum(Math.max(totalSrv, state.closedLots.length)) + ' lot selesai' + (!closedLotsLoaded && totalSrv > state.closedLots.length ? ' (tekan 🔄 untuk penuh)' : ''));
+ }
+
+ if (q !== closedFilterSig) {
+ closedFilterSig = q;
+ closedRenderLimit = LIST_PAGE_SIZE;
+ }
+
  const container = document.getElementById('closedLotsContainer');
  container.innerHTML = '';
+
+ if (closedLotsLoading && !state.closedLots.length) {
+ container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:12px; font-weight:700;">⏳ Memuat senarai Lot Selesai...</div>';
+ return;
+ }
+
+ if (closedLotsLastError) {
+ const errCard = document.createElement('div');
+ errCard.className = 'card';
+ errCard.style.cssText = 'border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); font-size:12px; font-weight:700;';
+ errCard.innerHTML =
+ '<div>⚠️ ' + escapeHtml(closedLotsLastError) + '</div>' +
+ '<button type="button" class="btn-secondary" style="margin-top:8px; width:auto; min-height:38px; padding:6px 12px; font-size:11.5px;" onclick="reloadClosedLotsNow()">↻ Cuba Semula</button>';
+ container.appendChild(errCard);
+ }
+
  if (!filtered.length) {
- container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:12px;">Belum ada lot yang ditutup / diarkibkan.</div>';
+ const emptyDiv = document.createElement('div');
+ emptyDiv.className = 'card';
+ emptyDiv.style.cssText = 'text-align:center; color:var(--text-muted); font-size:12px;';
+ emptyDiv.textContent = q ? 'Tiada lot selesai sepadan dengan carian.' : 'Belum ada lot yang ditutup / diarkibkan.';
+ container.appendChild(emptyDiv);
  return;
  }
 
  const frag = document.createDocumentFragment();
- filtered.forEach(function(c) {
+ filtered.slice(0, closedRenderLimit).forEach(function(c) {
  const div = document.createElement('div');
  div.className = 'log-item';
  div.innerHTML =
@@ -5807,6 +6183,12 @@
  }
  frag.appendChild(div);
  });
+ if (filtered.length > closedRenderLimit) {
+ frag.appendChild(buildLoadMoreButton(closedRenderLimit, filtered.length, function() {
+ closedRenderLimit += LIST_PAGE_SIZE;
+ renderClosedLotsList();
+ }));
+ }
  container.appendChild(frag);
  }
 
@@ -5922,7 +6304,13 @@
  showToast('Giliran offline dikosongkan');
  }
 
- function exportLiveSnapshotJSON() {
+ async function exportLiveSnapshotJSON() {
+ if (!closedLotsLoaded && navigator.onLine !== false && isStaffAuthorized()) {
+ const srvClosed = (state.stats && typeof state.stats.closedLotsCount === 'number') ? state.stats.closedLotsCount : 0;
+ if (srvClosed > state.closedLots.length) {
+ await ensureClosedLotsLoaded(false);
+ }
+ }
  const payload = {
  app: 'PVD Live Stock',
  version: APP_VERSION,
@@ -5946,16 +6334,22 @@
  }
 
  function clearLocalCache() {
- if (!confirm('Bersihkan cache tempatan dan tarik semula data segar daripada Google Sheet?')) return;
+ const pendingWarn = hasPendingWork(state)
+ ? '\n\nℹ️ Draf DO dan giliran offline tertunda (' + buildPendingSummaryText(state) + ') akan DIKEKALKAN selamat.'
+ : '';
+ if (!confirm('Bersihkan cache tempatan dan tarik semula data segar daripada Google Sheet?' + pendingWarn)) return;
  state.activeLots = [];
  state.closedLots = [];
  state.recentLogs = [];
  state.articleSummary = [];
- state.draftCart = [];
  resetExtraLogsCache();
+ closedLotsLoaded = false;
+ closedLotsLoading = false;
+ closedLotsLastError = '';
  fifoTempSkippedLots = [];
  selectedArticleFilter = 'ALL';
  selectedItemMasterFilter = 'ALL';
+ selectedLogsMonthFilter = '';
  saveState();
  renderAll();
  pullLiveData({ silent: false, syncTab: true });
@@ -5977,7 +6371,31 @@
  updateStaffHeaderUI();
  setOutgoingJenis('KELUAR');
  setOutgoingMode('fifo');
- document.getElementById('outDateInput').value = getTodayISO();
+ const outDateInitEl = document.getElementById('outDateInput');
+ if (outDateInitEl) {
+ outDateInitEl.value = getTodayISO();
+ outDateInitEl.addEventListener('change', function() {
+ const val = String(this.value || '').trim();
+ outDateManuallyEdited = !!(val && val !== getTodayISO());
+ });
+ }
+ document.addEventListener('visibilitychange', function() {
+ if (document.visibilityState === 'visible') {
+ checkDateYearRollover('visibilitychange');
+ if (state.staffVerified && !isStaffAuthorized()) {
+ handleUnauthorized('Sesi 24 jam telah tamat tempoh. Sila log masuk semula.');
+ }
+ }
+ });
+ window.addEventListener('focus', function() {
+ checkDateYearRollover('focus');
+ if (state.staffVerified && !isStaffAuthorized()) {
+ handleUnauthorized('Sesi 24 jam telah tamat tempoh. Sila log masuk semula.');
+ }
+ });
+ setInterval(function() {
+ checkDateYearRollover('interval');
+ }, 60000);
  renderAll();
 
  if (!isStaffAuthorized()) {
