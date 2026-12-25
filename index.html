@@ -113,48 +113,6 @@
  font-size: 15px;
  flex-shrink: 0;
  }
- .update-banner {
- background: var(--primary-soft);
- border-bottom: 1px solid var(--primary-border);
- color: var(--primary-dark);
- padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));
- font-size: 12px;
- font-weight: 700;
- }
- html.dark .update-banner {
- color: var(--primary);
- }
- .update-banner-inner {
- max-width: 560px;
- margin: 0 auto;
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 8px;
- }
- .update-banner-actions {
- display: flex;
- align-items: center;
- gap: 6px;
- flex-shrink: 0;
- }
- .update-banner-reload {
- background: var(--primary);
- color: #fff;
- min-height: 36px;
- padding: 6px 11px;
- font-size: 11.5px;
- font-weight: 800;
- border-radius: 8px;
- }
- .update-banner-close {
- background: transparent;
- color: var(--text-muted);
- min-width: 36px;
- min-height: 36px;
- padding: 6px;
- font-size: 14px;
- }
 
  /* HEADER */
  header {
@@ -1409,23 +1367,12 @@
  </div>
  </div>
 
- <!-- PWA UPDATE BANNER (TIDAK MENGGANGGU BORANG AKTIF) -->
- <div id="pwaUpdateBanner" class="update-banner hidden" role="status" aria-live="polite">
- <div class="update-banner-inner">
- <span id="pwaUpdateText">🔄 Versi baharu aplikasi tersedia — Muat semula untuk kemas kini.</span>
- <div class="update-banner-actions">
- <button type="button" id="btnApplyPwaUpdate" class="update-banner-reload">Muat Semula</button>
- <button type="button" id="btnDismissPwaUpdate" class="update-banner-close" aria-label="Nanti">✕</button>
- </div>
- </div>
- </div>
-
  <!-- TOP HEADER -->
  <header>
  <div class="header-inner">
  <div class="header-top-row">
  <div class="brand">
- <div class="logo-badge">V2.5</div>
+ <div class="logo-badge">V2.4</div>
  <div class="brand-text">
  <h1>PVD Live Stock</h1>
  <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -2016,7 +1963,7 @@
  </div>
 
  <script>
- const APP_VERSION = 'V2.5';
+ const APP_VERSION = 'V2.4';
  const EXPECTED_SERVER_VERSION = 'LIVE-' + APP_VERSION;
  const MAX_PERSISTED_CLOSED_LOTS = 50;
  const STORAGE_KEY = 'pvd_live_stock_v1_6';
@@ -6466,82 +6413,10 @@
  showErrorBanner('Ralat permulaan: ' + e.message);
  }
 
- let pendingSwRegistration = null;
- let pendingReloadAfterSwActivate = false;
-
- function showPwaUpdateBanner(customMsg) {
- const banner = document.getElementById('pwaUpdateBanner');
- const txt = document.getElementById('pwaUpdateText');
- if (txt && customMsg) txt.textContent = customMsg;
- if (banner) banner.classList.remove('hidden');
- }
-
- function hidePwaUpdateBanner() {
- const banner = document.getElementById('pwaUpdateBanner');
- if (banner) banner.classList.add('hidden');
- }
-
- function applyPwaUpdateNow() {
- const btn = document.getElementById('btnApplyPwaUpdate');
- if (btn) {
- btn.disabled = true;
- btn.textContent = 'Memuat...';
- }
- if (pendingSwRegistration && pendingSwRegistration.waiting) {
- pendingReloadAfterSwActivate = true;
- pendingSwRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
- setTimeout(function() {
- window.location.reload();
- }, 1200);
- return;
- }
- window.location.reload();
- }
-
- (function bindPwaUpdateBannerEvents() {
- const applyBtn = document.getElementById('btnApplyPwaUpdate');
- const closeBtn = document.getElementById('btnDismissPwaUpdate');
- if (applyBtn) applyBtn.addEventListener('click', applyPwaUpdateNow);
- if (closeBtn) closeBtn.addEventListener('click', hidePwaUpdateBanner);
- })();
-
  if ('serviceWorker' in navigator) {
  window.addEventListener('load', function() {
- const hadController = !!navigator.serviceWorker.controller;
- navigator.serviceWorker.register('./sw.js').then(function(reg) {
- pendingSwRegistration = reg;
-
- if (reg.waiting && navigator.serviceWorker.controller) {
- showPwaUpdateBanner('🔄 Versi baharu aplikasi sedia — Muat semula untuk kemas kini.');
- }
-
- reg.addEventListener('updatefound', function() {
- const newWorker = reg.installing;
- if (!newWorker) return;
- newWorker.addEventListener('statechange', function() {
- if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
- showPwaUpdateBanner('🔄 Versi baharu aplikasi sedia — Muat semula untuk kemas kini.');
- }
- });
- });
-
- document.addEventListener('visibilitychange', function() {
- if (document.visibilityState === 'visible' && navigator.onLine !== false) {
- reg.update().catch(function() {});
- }
- });
- }).catch(function(err) {
+ navigator.serviceWorker.register('./sw.js').catch(function(err) {
  console.error('SW register error:', err);
- });
-
- navigator.serviceWorker.addEventListener('controllerchange', function() {
- if (pendingReloadAfterSwActivate) {
- window.location.reload();
- return;
- }
- if (hadController) {
- showPwaUpdateBanner('✨ Versi baharu telah dipasang — Muat semula bila selesai mengisi borang.');
- }
  });
  });
  }
