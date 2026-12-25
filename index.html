@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V2.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PVD Live Stock V2.4</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -70,6 +70,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       overscroll-behavior-y: contain;
@@ -87,7 +88,7 @@
       background: rgba(225, 29, 72, 0.12);
       border-bottom: 1px solid rgba(225, 29, 72, 0.35);
       color: var(--danger);
-      padding: 8px 12px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));
       font-size: 12px;
       font-weight: 700;
     }
@@ -102,8 +103,10 @@
     .error-banner-close {
       background: transparent;
       color: var(--danger);
-      padding: 4px 6px;
-      font-size: 13px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 6px;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
@@ -114,7 +117,7 @@
       z-index: 30;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: calc(9px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 9px calc(12px + env(safe-area-inset-left, 0px));
       box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
     .header-inner {
@@ -194,6 +197,7 @@
       border: none;
       border-radius: 10px;
       font-weight: 700;
+      touch-action: manipulation;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.97); }
@@ -202,30 +206,42 @@
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid var(--primary-border);
-      padding: 6px 10px;
-      font-size: 12px;
+      min-height: 42px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-sm-danger {
       background: var(--danger-soft);
       color: var(--danger);
       border: 1px solid var(--danger-border);
-      padding: 6px 10px;
-      font-size: 12px;
+      min-height: 42px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-sm-purple {
       background: var(--purple-soft);
       color: var(--purple);
       border: 1px solid var(--purple-border);
-      padding: 6px 9px;
-      font-size: 11px;
+      min-height: 42px;
+      padding: 8px 11px;
+      font-size: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .header-actions .btn-sm-primary,
+    .header-actions .btn-sm-danger {
+      padding: 8px 9px;
+      font-size: 12px;
     }
     .btn-icon {
-      width: 34px; height: 34px;
+      width: 44px; height: 44px;
+      min-width: 44px; min-height: 44px;
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
-      font-size: 14px;
+      font-size: 16px;
     }
     .btn-icon.staff-active {
       background: var(--primary-soft);
@@ -235,34 +251,42 @@
     .btn-primary {
       background: var(--primary);
       color: #fff;
-      padding: 11px 14px;
-      font-size: 13px;
+      min-height: 46px;
+      padding: 12px 14px;
+      font-size: 14px;
       font-weight: 800;
       width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-purple {
       background: #7c3aed;
       color: #fff;
-      padding: 11px 14px;
-      font-size: 13px;
+      min-height: 46px;
+      padding: 12px 14px;
+      font-size: 14px;
       font-weight: 800;
       width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-danger {
       background: var(--danger);
       color: #fff;
-      padding: 11px 14px;
-      font-size: 13px;
+      min-height: 46px;
+      padding: 12px 14px;
+      font-size: 14px;
       font-weight: 800;
       width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-secondary {
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
+      min-height: 44px;
       padding: 10px 14px;
-      font-size: 12px;
+      font-size: 13px;
       width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     input, select, textarea {
       font-family: inherit;
@@ -270,22 +294,35 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 13px;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
       outline: none;
       min-width: 0;
       max-width: 100%;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input.input-invalid {
+      border-color: var(--danger) !important;
+      background: var(--danger-soft);
+    }
+    .field-error {
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--danger);
+      line-height: 1.35;
+    }
 
     /* SYNC PILL */
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 9px;
+      min-height: 34px;
+      padding: 6px 10px;
       border-radius: 99px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -329,7 +366,7 @@
       max-width: 560px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 12px 90px;
+      padding: 12px calc(12px + env(safe-area-inset-right, 0px)) calc(98px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       overflow-x: hidden;
     }
     .card {
@@ -534,11 +571,13 @@
     /* SEARCH & FILTERS */
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .search-wrap { position: relative; flex: 1; min-width: 0; }
-    .search-wrap input { width: 100%; padding-left: 30px; padding-right: 28px; font-weight: 600; }
-    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); }
+    .search-wrap input { width: 100%; padding-left: 34px; padding-right: 40px; font-weight: 600; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); pointer-events: none; }
     .clear-btn {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      background: transparent; color: var(--text-muted); font-size: 12px; padding: 4px;
+      position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+      min-width: 38px; min-height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; color: var(--text-muted); font-size: 14px; padding: 4px;
     }
 
     /* LOT LIVE CARDS */
@@ -727,8 +766,9 @@
     .seg-btn {
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 6px;
-      font-size: 11.5px;
+      min-height: 42px;
+      padding: 10px 8px;
+      font-size: 12.5px;
       font-weight: 800;
       border-radius: 9px;
     }
@@ -764,9 +804,10 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 10px;
+      min-height: 42px;
+      padding: 9px 13px;
       border-radius: 8px;
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 800;
     }
     .qty-pill.max {
@@ -857,12 +898,16 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+    }
+    .draft-item.has-error {
+      border-color: var(--danger);
+      background: var(--danger-soft);
     }
 
     /* LOG & CLOSED ITEMS */
@@ -921,7 +966,9 @@
     nav.bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      min-height: 60px;
+      min-height: 64px;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -930,7 +977,7 @@
     .nav-grid {
       max-width: 560px;
       margin: 0 auto;
-      height: 60px;
+      height: 64px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
     }
@@ -939,8 +986,9 @@
       border-radius: 0;
       color: var(--text-muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px;
-      font-size: 11px;
+      gap: 3px;
+      min-height: 56px;
+      font-size: 11.5px;
       position: relative;
     }
     .nav-btn.active { color: var(--primary); font-weight: 800; }
@@ -966,7 +1014,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
     }
     .modal-backdrop.gate-lock {
       z-index: 55;
@@ -985,6 +1033,26 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .staff-modal-box {
+      max-width: 380px;
+      padding: 18px;
+    }
+    .staff-modal-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .staff-field-group { margin-bottom: 14px; }
+    .staff-field-group.last { margin-bottom: 16px; }
+    .staff-modal-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
     .staff-status-box {
       padding: 8px 10px;
@@ -1015,7 +1083,7 @@
     /* TOAST */
     .toast {
       position: fixed;
-      top: 64px;
+      top: calc(64px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -1053,7 +1121,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V2.3</div>
+          <div class="logo-badge">V2.4</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1194,7 +1262,7 @@
 
           <div style="margin-bottom:10px;">
             <label class="field-label">Jumlah Roll Keseluruhan Untuk DO Ini</label>
-            <input id="fifoQtyInput" type="number" inputmode="numeric" step="1" min="1" oninput="renderFifoAllocationPreview()" placeholder="Contoh: 440" class="mono" style="width:100%; font-size:17px; font-weight:900;" />
+            <input id="fifoQtyInput" type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="1" oninput="renderFifoAllocationPreview()" placeholder="Contoh: 440" class="mono" style="width:100%; font-size:17px; font-weight:900;" />
             <div class="quick-qty-row">
               <button type="button" class="qty-pill" onclick="addFifoQuickQty(22)">+22</button>
               <button type="button" class="qty-pill" onclick="addFifoQuickQty(44)">+44</button>
@@ -1238,7 +1306,8 @@
 
           <div style="margin-bottom:10px;">
             <label class="field-label">Kuantiti Roll Keluar</label>
-            <input id="outQtyInput" type="number" inputmode="numeric" step="1" min="1" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
+            <input id="outQtyInput" type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="1" oninput="validateManualQtyInput()" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
+            <div id="outQtyWarn" class="field-error hidden"></div>
             <div class="quick-qty-row">
               <button type="button" class="qty-pill" onclick="addQuickQty(22)">+22 (1 Pallet)</button>
               <button type="button" class="qty-pill" onclick="addQuickQty(44)">+44 (2 Pallet)</button>
@@ -1270,8 +1339,9 @@
             <h3 style="margin:0; font-size:14px; font-weight:800;">Senarai Draf DO (<span id="draftCartCount">0</span> baris)</h3>
             <div style="font-size:11px; color:var(--text-muted);">Jumlah Roll: <b id="draftCartTotalQty" class="mono">0</b> roll</div>
           </div>
-          <button type="button" class="btn-secondary" style="width:auto; padding:6px 10px; font-size:11px; color:var(--danger);" onclick="clearDraftCart()">Kosongkan</button>
+          <button type="button" class="btn-secondary" style="width:auto; min-height:40px; padding:8px 12px; font-size:12px; color:var(--danger);" onclick="clearDraftCart()">Kosongkan</button>
         </div>
+        <div id="draftCartWarnBox" class="fifo-warn hidden" style="margin:0 0 10px;"></div>
         <div id="draftCartList"></div>
         <button type="button" id="btnSubmitBatchOut" class="btn-primary" style="margin-top:6px;" onclick="submitBatchOutgoingNow()">
           ☁️ Hantar Semua Draf DO ke Google Sheet
@@ -1328,7 +1398,7 @@
           <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
             Web App URL bagi workbook <b>PVD_Live_Stock</b>. Data masuk ditarik automatik daripada <code>Stok_Masuk_PVD</code> dan status <b>Special / Hold</b> diselaraskan ke semua staf.
           </p>
-          <input id="sheetWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; font-size:12px; margin-bottom:8px;" />
+          <input id="sheetWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; margin-bottom:8px;" />
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
             <button type="button" class="btn-secondary" onclick="saveWebhookUrl()">Simpan URL</button>
             <button type="button" class="btn-primary" onclick="pullLiveData({ syncTab: true })">🔄 Tarik &amp; Kemas Kini Sheet</button>
@@ -1398,32 +1468,32 @@
   </nav>
 
   <!-- MODAL: STAFF VERIFICATION & THEME -->
-  <div id="staffModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:360px;">
-      <div class="modal-head">
-        <h3 id="staffModalTitle">👤 Pengesahan Staff</h3>
-        <button type="button" id="btnCloseStaffModal" class="btn-icon" onclick="closeStaffModal()">✕</button>
+  <div id="staffModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+    <div class="modal-box staff-modal-box">
+      <div class="modal-head" style="margin-bottom:12px;">
+        <h3 id="staffModalTitle">🔒 Log Masuk Staff &amp; PIN</h3>
+        <button type="button" id="btnCloseStaffModal" class="btn-icon" aria-label="Tutup modal">✕</button>
       </div>
-      <p id="staffModalDesc" style="margin:0 0 10px; font-size:12px; color:var(--text-muted); line-height:1.4;">
-        Masukkan Nama Staff berdaftar dan PIN untuk mengakses Baki Live serta merekod pengeluaran.
+      <p id="staffModalDesc" class="staff-modal-desc">
+        Masukkan Nama Staff berdaftar dan PIN nombor anda untuk mengakses Baki Live serta merekod pengeluaran.
       </p>
-      <div id="staffStatusBox" class="staff-status-box hidden"></div>
-      <form onsubmit="verifyAndSaveStaff(event)">
-        <div style="margin-bottom:10px;">
-          <label class="field-label">Nama Staff</label>
-          <input id="staffNameInput" type="text" autocomplete="off" placeholder="Contoh: NAMA ANDA" style="width:100%; font-weight:800; text-transform:uppercase;" />
+      <div id="staffStatusBox" class="staff-status-box hidden" style="margin-bottom:14px;"></div>
+      <form id="staffVerifyForm" novalidate>
+        <div class="staff-field-group">
+          <label class="field-label" for="staffNameInput">Nama Staff Berdaftar</label>
+          <input id="staffNameInput" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" enterkeyhint="next" placeholder="Contoh: NAMA ANDA" style="width:100%; font-weight:800; text-transform:uppercase;" />
         </div>
-        <div style="margin-bottom:12px;">
-          <label class="field-label">PIN Staff</label>
-          <input id="staffPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN anda" style="width:100%; font-size:16px; font-weight:800;" />
+        <div class="staff-field-group last">
+          <label class="field-label" for="staffPinInput">PIN Staff (Nombor)</label>
+          <input id="staffPinInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" enterkeyhint="go" placeholder="Masukkan PIN nombor" style="width:100%; font-weight:800; letter-spacing:2px;" />
         </div>
         <button type="submit" id="btnVerifyStaff" class="btn-primary">✓ Sahkan Staff &amp; PIN</button>
       </form>
-      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
-        <button type="button" id="btnToggleThemeInModal" class="btn-secondary" onclick="toggleDarkMode()">
+      <div class="staff-modal-footer">
+        <button type="button" id="btnToggleThemeInModal" class="btn-secondary">
           🌙 Tukar ke Mod Gelap
         </button>
-        <button type="button" id="btnLogoutStaff" class="btn-secondary hidden" style="color:var(--danger);" onclick="logoutStaff()">
+        <button type="button" id="btnLogoutStaff" class="btn-secondary hidden" style="color:var(--danger);">
           🚪 Log Keluar Staff
         </button>
       </div>
@@ -1461,7 +1531,7 @@
         <button type="button" class="btn-icon" onclick="closeEditTxModal()">✕</button>
       </div>
       <div id="editTxLotBanner" class="selected-lot-preview" style="margin-bottom:10px;"></div>
-      <form onsubmit="saveEditTxModal(event)">
+      <form id="editTxForm" novalidate onsubmit="saveEditTxModal(event)">
         <div class="form-grid-2">
           <div>
             <label class="field-label">Tarikh</label>
@@ -1482,7 +1552,8 @@
           </div>
           <div>
             <label class="field-label">Kuantiti Roll Keluar</label>
-            <input id="editTxQtyInput" type="number" inputmode="numeric" step="1" min="1" required class="mono" style="width:100%; font-weight:900;" />
+            <input id="editTxQtyInput" type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="1" required oninput="validateEditTxQtyInput()" class="mono" style="width:100%; font-weight:900;" />
+            <div id="editTxQtyWarn" class="field-error hidden"></div>
           </div>
         </div>
         <div class="form-grid-2">
@@ -1532,7 +1603,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V2.3';
+    const APP_VERSION = 'V2.4';
     const STORAGE_KEY = 'pvd_live_stock_v1_6';
     const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const PENDING_BACKUP_KEY = 'pvd_live_stock_pending_v1';
@@ -1558,10 +1629,65 @@
     }
 
     function parseStrictPositiveInt(raw) {
-      const t = String(raw === undefined || raw === null ? '' : raw).replace(/[\s,]/g, '');
+      const t = String(raw === undefined || raw === null ? '' : raw).trim();
       if (!/^\d+$/.test(t)) return NaN;
-      const n = parseInt(t, 10);
-      return n > 0 ? n : NaN;
+      const n = Number(t);
+      return (Number.isSafeInteger(n) && n > 0) ? n : NaN;
+    }
+
+    function readStrictQtyInput(inputEl) {
+      if (!inputEl) return { empty: true, invalid: false, value: NaN };
+      if (inputEl.validity && inputEl.validity.badInput) {
+        return { empty: false, invalid: true, value: NaN };
+      }
+      const raw = String(inputEl.value || '').trim();
+      if (!raw) return { empty: true, invalid: false, value: NaN };
+      const n = parseStrictPositiveInt(raw);
+      if (isNaN(n)) return { empty: false, invalid: true, value: NaN };
+      return { empty: false, invalid: false, value: n };
+    }
+
+    function setQtyInputError(inputEl, warnEl, msg) {
+      if (inputEl) inputEl.classList.toggle('input-invalid', !!msg);
+      if (warnEl) {
+        warnEl.textContent = msg || '';
+        warnEl.classList.toggle('hidden', !msg);
+      }
+    }
+
+    function attachStrictIntKeyGuard(inputEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener('keydown', function(e) {
+        if (e.key === '.' || e.key === ',' || e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+          e.preventDefault();
+          triggerFeedback('error');
+          showToast('Nombor bulat sahaja — perpuluhan tidak dibenarkan');
+        }
+      });
+    }
+
+    function validateManualQtyInput() {
+      const inp = document.getElementById('outQtyInput');
+      const warn = document.getElementById('outQtyWarn');
+      const res = readStrictQtyInput(inp);
+      if (res.invalid) {
+        setQtyInputError(inp, warn, '⚠️ Nombor bulat positif sahaja (perpuluhan seperti 22.5 ditolak).');
+        return false;
+      }
+      setQtyInputError(inp, warn, '');
+      return true;
+    }
+
+    function validateEditTxQtyInput() {
+      const inp = document.getElementById('editTxQtyInput');
+      const warn = document.getElementById('editTxQtyWarn');
+      const res = readStrictQtyInput(inp);
+      if (res.invalid) {
+        setQtyInputError(inp, warn, '⚠️ Nombor bulat positif sahaja (tanpa perpuluhan).');
+        return false;
+      }
+      setQtyInputError(inp, warn, '');
+      return true;
     }
 
     // 1 pallet = 22 Roll; jika baki tidak genap 22 roll, jana remark jelas
@@ -1701,15 +1827,6 @@
 
     function generateTxId() {
       return 'TX_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7).toUpperCase();
-    }
-
-    function buildGetUrl(baseUrl, params) {
-      const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
-      const qs = Object.keys(params || {})
-        .filter(function(k) { return params[k] !== undefined && params[k] !== null && params[k] !== ''; })
-        .map(function(k) { return encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])); })
-        .join('&');
-      return qs ? (baseUrl + sep + qs) : baseUrl;
     }
 
     async function fetchWithTimeout(url, options, timeoutMs) {
@@ -2035,7 +2152,7 @@
       modal.classList.toggle('gate-lock', mustLock);
       if (closeBtn) closeBtn.classList.toggle('hidden', mustLock);
       if (logoutBtn) logoutBtn.classList.toggle('hidden', !isStaffAuthorized());
-      if (titleEl) titleEl.textContent = isStaffAuthorized() ? '👤 Tetapan Staff & Tema' : '🔒 Pengesahan Staff';
+      if (titleEl) titleEl.textContent = isStaffAuthorized() ? '👤 Tetapan Staff & Tema' : '🔒 Log Masuk Staff & PIN';
       if (inputEl) inputEl.value = state.staffName || '';
       const pinEl = document.getElementById('staffPinInput');
       if (pinEl) pinEl.value = '';
@@ -2059,6 +2176,28 @@
     function closeStaffModal() {
       if (!isStaffAuthorized()) return;
       document.getElementById('staffModal').classList.add('hidden');
+    }
+
+    function bindStaffModalEvents() {
+      const form = document.getElementById('staffVerifyForm');
+      const closeBtn = document.getElementById('btnCloseStaffModal');
+      const themeBtn = document.getElementById('btnToggleThemeInModal');
+      const logoutBtn = document.getElementById('btnLogoutStaff');
+      const nameInput = document.getElementById('staffNameInput');
+      const pinInput = document.getElementById('staffPinInput');
+
+      if (form) form.addEventListener('submit', verifyAndSaveStaff);
+      if (closeBtn) closeBtn.addEventListener('click', closeStaffModal);
+      if (themeBtn) themeBtn.addEventListener('click', toggleDarkMode);
+      if (logoutBtn) logoutBtn.addEventListener('click', logoutStaff);
+      if (nameInput && pinInput) {
+        nameInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            pinInput.focus();
+          }
+        });
+      }
     }
 
     function handleUnauthorized(msg) {
@@ -2836,7 +2975,7 @@
           const holdBtn = document.createElement('button');
           holdBtn.type = 'button';
           holdBtn.className = isSpecial ? 'btn-sm-purple' : 'btn-secondary';
-          if (!isSpecial) holdBtn.style.cssText = 'width:auto; padding:6px 8px; font-size:11px; font-weight:800;';
+          if (!isSpecial) holdBtn.style.cssText = 'width:auto; min-height:42px; padding:8px 11px; font-size:12px; font-weight:800;';
           holdBtn.textContent = isSpecial ? '🔓 Hold' : '🔒 Special';
           holdBtn.onclick = function() { openSpecialLotModal(lot.lotNo); };
           actionsBox.appendChild(holdBtn);
@@ -2846,7 +2985,7 @@
           const logBtn = document.createElement('button');
           logBtn.type = 'button';
           logBtn.className = 'btn-secondary';
-          logBtn.style.cssText = 'width:auto; padding:6px 8px; font-size:11px; font-weight:800;';
+          logBtn.style.cssText = 'width:auto; min-height:42px; padding:8px 11px; font-size:12px; font-weight:800;';
           logBtn.textContent = '📜 (' + (lot.txCount || 0) + ')';
           logBtn.onclick = function() { openHistoryForLot(lot.lotNo); };
           actionsBox.appendChild(logBtn);
@@ -3154,9 +3293,16 @@
     function addFifoQuickQty(delta) {
       const g = getSelectedFifoGroup();
       if (!g) return;
-      const maxAvail = getEffectiveFifoAvailableTotal(g);
       const inp = document.getElementById('fifoQtyInput');
-      const cur = parseStrictPositiveInt(inp.value) || 0;
+      const parsed = readStrictQtyInput(inp);
+      if (parsed.invalid) {
+        triggerFeedback('error');
+        showToast('Betulkan kuantiti dahulu — nombor bulat sahaja (tanpa perpuluhan)');
+        inp.focus();
+        return;
+      }
+      const maxAvail = getEffectiveFifoAvailableTotal(g);
+      const cur = parsed.empty ? 0 : parsed.value;
       const next = maxAvail > 0 ? Math.min(maxAvail, cur + delta) : (cur + delta);
       inp.value = next > 0 ? next : '';
       triggerFeedback('tick');
@@ -3223,11 +3369,13 @@
           (group.queuedTotal > 0 ? '<div style="font-size:10px; color:var(--amber-text);">⏳ Offline: -' + formatNum(group.queuedTotal) + '</div>' : '') +
         '</div>';
 
-      const rawQtyVal = String(document.getElementById('fifoQtyInput').value || '').trim();
-      const reqQty = parseStrictPositiveInt(rawQtyVal);
+      const fifoQtyEl = document.getElementById('fifoQtyInput');
+      const qtyState = readStrictQtyInput(fifoQtyEl);
+      const reqQty = qtyState.value;
       const hasSpecialOrSkipped = group.specialLots.length > 0 || fifoTempSkippedLots.length > 0;
 
-      if (!rawQtyVal) {
+      if (qtyState.empty) {
+        fifoQtyEl.classList.remove('input-invalid');
         if (hasSpecialOrSkipped) {
           planBox.classList.remove('hidden');
           planBox.innerHTML = buildSkippedInfoHtml(group);
@@ -3240,14 +3388,16 @@
         return;
       }
 
-      if (isNaN(reqQty)) {
+      if (qtyState.invalid) {
+        fifoQtyEl.classList.add('input-invalid');
         planBox.classList.remove('hidden');
-        planBox.innerHTML = '<div class="fifo-warn">⚠️ Masukkan nombor bulat positif sahaja (tanpa perpuluhan).</div>' + buildSkippedInfoHtml(group);
+        planBox.innerHTML = '<div class="fifo-warn">⚠️ Masukkan nombor bulat positif sahaja — nilai perpuluhan (cth. 22.5) ditolak.</div>' + buildSkippedInfoHtml(group);
         btnSubmit.textContent = '⚡ Sahkan & Tolak FIFO';
         btnSubmit.disabled = true;
         btnDraft.disabled = true;
         return;
       }
+      fifoQtyEl.classList.remove('input-invalid');
 
       let remaining = reqQty;
       const allocations = [];
@@ -3293,7 +3443,7 @@
               '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
                 '<span class="mono" style="font-size:15px; font-weight:900; color:var(--danger);">-' + formatNum(al.qtyOut) + '</span>' +
-                '<button type="button" class="btn-secondary" style="width:auto; padding:4px 7px; font-size:10.5px;" data-skip-lot="' + escapeHtml(al.lotNo) + '" title="Langkau lot ini untuk DO ini">Langkau</button>' +
+                '<button type="button" class="btn-secondary" style="width:auto; min-height:40px; padding:8px 11px; font-size:12px;" data-skip-lot="' + escapeHtml(al.lotNo) + '" title="Langkau lot ini untuk DO ini">Langkau</button>' +
               '</div>' +
             '</div>';
         });
@@ -3480,11 +3630,20 @@
     function addQuickQty(delta) {
       const lotNo = document.getElementById('outLotSelect').value;
       if (!lotNo) return;
-      const rem = getRemainingAvailableForLot(lotNo);
       const inp = document.getElementById('outQtyInput');
-      const cur = parseStrictPositiveInt(inp.value) || 0;
+      const parsed = readStrictQtyInput(inp);
+      if (parsed.invalid) {
+        triggerFeedback('error');
+        validateManualQtyInput();
+        showToast('Betulkan kuantiti dahulu — nombor bulat sahaja (tanpa perpuluhan)');
+        inp.focus();
+        return;
+      }
+      const rem = getRemainingAvailableForLot(lotNo);
+      const cur = parsed.empty ? 0 : parsed.value;
       const next = Math.min(rem, cur + delta);
       inp.value = next > 0 ? next : '';
+      validateManualQtyInput();
       triggerFeedback('tick');
     }
 
@@ -3493,6 +3652,7 @@
       if (!lotNo) return;
       const rem = getRemainingAvailableForLot(lotNo);
       document.getElementById('outQtyInput').value = rem > 0 ? rem : '';
+      validateManualQtyInput();
       triggerFeedback('tick');
     }
 
@@ -3502,7 +3662,9 @@
       const truckNo = document.getElementById('outTruckInput').value.trim().toUpperCase();
       const sealNo = document.getElementById('outSealInput').value.trim().toUpperCase();
       const lotNo = document.getElementById('outLotSelect').value;
-      const qtyOut = parseStrictPositiveInt(document.getElementById('outQtyInput').value);
+      const qtyInput = document.getElementById('outQtyInput');
+      const qtyWarn = document.getElementById('outQtyWarn');
+      const qtyState = readStrictQtyInput(qtyInput);
       const note = document.getElementById('outNoteInput').value.trim();
 
       if (!lotNo) {
@@ -3510,11 +3672,18 @@
         showToast('Sila pilih No. Lot dahulu');
         return null;
       }
-      if (isNaN(qtyOut) || qtyOut <= 0) {
+      if (qtyState.empty || qtyState.invalid) {
         triggerFeedback('error');
-        showToast('Masukkan nombor bulat kuantiti roll yang sah (> 0)');
+        setQtyInputError(qtyInput, qtyWarn, qtyState.invalid
+          ? '⚠️ Nilai perpuluhan tidak dibenarkan — masukkan nombor bulat sahaja.'
+          : '⚠️ Masukkan nombor bulat kuantiti roll (> 0).');
+        showToast(qtyState.invalid ? 'Tolak nilai perpuluhan — guna nombor bulat sahaja' : 'Masukkan nombor bulat kuantiti roll yang sah (> 0)');
+        qtyInput.focus();
         return null;
       }
+      setQtyInputError(qtyInput, qtyWarn, '');
+
+      const qtyOut = qtyState.value;
       const rem = getRemainingAvailableForLot(lotNo);
       if (qtyOut > rem) {
         triggerFeedback('error');
@@ -3545,6 +3714,7 @@
       saveState();
       triggerFeedback('tick');
       document.getElementById('outQtyInput').value = '';
+      validateManualQtyInput();
       renderOutgoingTab();
       updateHeaderStats();
       showToast('+ Ditambah ke Draf DO (' + item.lotNo + ': ' + item.qtyOut + ' roll)');
@@ -3652,12 +3822,75 @@
         document.getElementById('outNoteInput').value = '';
         document.getElementById('outTruckInput').value = '';
         document.getElementById('outSealInput').value = '';
+        validateManualQtyInput();
         renderOutgoingTab();
       }
     }
 
+    function analyzeDraftCartIssues() {
+      const issues = [];
+      const qtyByLot = {};
+      const rowIssueByTxId = {};
+
+      state.draftCart.forEach(function(d) {
+        const q = parseStrictPositiveInt(d && d.qtyOut);
+        if (isNaN(q)) {
+          rowIssueByTxId[d.txId] = 'Kuantiti bukan nombor bulat sah';
+          issues.push('Lot ' + (d.lotNo || '-') + ': kuantiti "' + d.qtyOut + '" tidak sah (mesti nombor bulat > 0).');
+          return;
+        }
+        const ln = String(d.lotNo || '').trim().toUpperCase();
+        qtyByLot[ln] = (qtyByLot[ln] || 0) + q;
+      });
+
+      const overLots = {};
+      Object.keys(qtyByLot).forEach(function(lotNo) {
+        const draftTotal = qtyByLot[lotNo];
+        const lot = state.activeLots.find(function(l) { return l.lotNo === lotNo; });
+        if (!lot) {
+          overLots[lotNo] = 'Lot tiada dalam Baki Live (mungkin sudah ditutup atau belum ditarik)';
+          issues.push('Lot ' + lotNo + ' tiada dalam senarai aktif (draf: ' + formatNum(draftTotal) + ' roll).');
+          return;
+        }
+        const queued = getQueuedQtyForLot(lotNo);
+        const liveAvail = Math.max(0, (parseInt(lot.balance, 10) || 0) - queued);
+        if (draftTotal > liveAvail) {
+          const shortBy = draftTotal - liveAvail;
+          overLots[lotNo] = 'Melebihi baki tersedia (' + formatNum(draftTotal) + ' > ' + formatNum(liveAvail) + ' roll)';
+          issues.push(
+            'Lot ' + lotNo + ': jumlah draf ' + formatNum(draftTotal) + ' roll melebihi baki tersedia ' +
+            formatNum(liveAvail) + ' roll (lebih ' + formatNum(shortBy) + ' roll' +
+            (queued > 0 ? ', giliran offline -' + formatNum(queued) : '') + ').'
+          );
+        }
+      });
+
+      state.draftCart.forEach(function(d) {
+        if (!rowIssueByTxId[d.txId]) {
+          const ln = String(d.lotNo || '').trim().toUpperCase();
+          if (overLots[ln]) rowIssueByTxId[d.txId] = overLots[ln];
+        }
+      });
+
+      return {
+        hasError: issues.length > 0,
+        issues: issues,
+        rowIssueByTxId: rowIssueByTxId
+      };
+    }
+
     async function submitBatchOutgoingNow() {
       if (!state.draftCart.length) return;
+      const draftCheck = analyzeDraftCartIssues();
+      if (draftCheck.hasError) {
+        triggerFeedback('error');
+        renderOutgoingTab();
+        showToast('⛔ Baki Draf DO tidak mencukupi / tidak sah — semak amaran merah sebelum hantar');
+        const warnBox = document.getElementById('draftCartWarnBox');
+        if (warnBox) warnBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
       const btn = document.getElementById('btnSubmitBatchOut');
       const ok = await submitOutgoingItems(state.draftCart.slice(), btn);
       if (ok) {
@@ -3669,6 +3902,7 @@
         document.getElementById('fifoNoteInput').value = '';
         document.getElementById('outTruckInput').value = '';
         document.getElementById('outSealInput').value = '';
+        validateManualQtyInput();
         renderOutgoingTab();
         updateHeaderStats();
       }
@@ -3686,8 +3920,14 @@
 
       const card = document.getElementById('draftCartCard');
       const list = document.getElementById('draftCartList');
+      const warnBox = document.getElementById('draftCartWarnBox');
+      const submitBtn = document.getElementById('btnSubmitBatchOut');
       if (!state.draftCart.length) {
         card.classList.add('hidden');
+        if (warnBox) {
+          warnBox.classList.add('hidden');
+          warnBox.innerHTML = '';
+        }
         return;
       }
       card.classList.remove('hidden');
@@ -3695,13 +3935,34 @@
       const totQty = state.draftCart.reduce(function(a, b) { return a + (parseInt(b.qtyOut, 10) || 0); }, 0);
       document.getElementById('draftCartTotalQty').textContent = formatNum(totQty);
 
+      const draftCheck = analyzeDraftCartIssues();
+      if (warnBox) {
+        if (draftCheck.hasError) {
+          warnBox.classList.remove('hidden');
+          warnBox.innerHTML =
+            '<div style="margin-bottom:4px;">⚠️ <b>Amaran Baki Draf DO — Tidak Boleh Dihantar:</b></div>' +
+            draftCheck.issues.map(function(m) { return '• ' + escapeHtml(m); }).join('<br>') +
+            '<div style="margin-top:5px; font-weight:600;">Padam baris terlibat atau tekan <b>🔄 Tarik</b> untuk semak baki terkini.</div>';
+        } else {
+          warnBox.classList.add('hidden');
+          warnBox.innerHTML = '';
+        }
+      }
+      if (submitBtn) {
+        submitBtn.disabled = draftCheck.hasError;
+        submitBtn.textContent = draftCheck.hasError
+          ? '⛔ Betulkan Amaran Baki Draf DO Dahulu'
+          : '☁️ Hantar Semua Draf DO ke Google Sheet';
+      }
+
       list.innerHTML = '';
       state.draftCart.forEach(function(d) {
+        const rowErr = draftCheck.rowIssueByTxId[d.txId] || '';
         const transportLine = (d.truckNo || d.sealNo)
           ? ('<br>' + (d.truckNo ? '🚚 ' + escapeHtml(d.truckNo) : '') + (d.truckNo && d.sealNo ? ' • ' : '') + (d.sealNo ? '🔐 ' + escapeHtml(d.sealNo) : ''))
           : '';
         const row = document.createElement('div');
-        row.className = 'draft-item';
+        row.className = 'draft-item' + (rowErr ? ' has-error' : '');
         row.innerHTML =
           '<div style="min-width:0; flex:1;">' +
             '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
@@ -3713,10 +3974,11 @@
               escapeHtml(d.date) + (d.doNo ? ' • DO: ' + escapeHtml(d.doNo) : '') + (d.note ? ' • ' + escapeHtml(d.note) : '') +
               transportLine +
             '</div>' +
+            (rowErr ? '<div style="font-size:11px; font-weight:800; color:var(--danger); margin-top:4px;">⚠️ ' + escapeHtml(rowErr) + '</div>' : '') +
           '</div>' +
-          '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
+          '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
             '<span class="mono" style="font-weight:900; color:var(--danger); font-size:15px;">-' + formatNum(d.qtyOut) + '</span>' +
-            '<button type="button" style="background:transparent; color:var(--danger); padding:4px;" data-remove-draft="' + escapeHtml(d.txId) + '">✕</button>' +
+            '<button type="button" aria-label="Buang baris draf" style="background:transparent; color:var(--danger); min-width:42px; min-height:42px; font-size:16px; display:inline-flex; align-items:center; justify-content:center;" data-remove-draft="' + escapeHtml(d.txId) + '">✕</button>' +
           '</div>';
         row.querySelector('[data-remove-draft]').onclick = function() {
           removeDraftItem(d.txId);
@@ -3891,8 +4153,8 @@
           '<div class="log-actions">' +
             '<span style="font-size:10.5px; color:var(--text-muted); font-weight:700;">👤 ' + escapeHtml(r.staff || '-') + '</span>' +
             '<div style="display:flex; gap:6px;">' +
-              '<button type="button" class="btn-secondary" style="width:auto; padding:5px 9px; font-size:11px;" data-edit-tx="' + escapeHtml(r.txId) + '">✏️ Edit</button>' +
-              '<button type="button" class="btn-sm-danger" style="padding:5px 9px; font-size:11px;" data-del-tx="' + escapeHtml(r.txId) + '">🗑️ Padam</button>' +
+              '<button type="button" class="btn-secondary" style="width:auto; min-height:40px; padding:8px 12px; font-size:12px;" data-edit-tx="' + escapeHtml(r.txId) + '">✏️ Edit</button>' +
+              '<button type="button" class="btn-sm-danger" style="min-height:40px; padding:8px 12px; font-size:12px;" data-del-tx="' + escapeHtml(r.txId) + '">🗑️ Padam</button>' +
             '</div>' +
           '</div>';
 
@@ -3988,6 +4250,7 @@
       document.getElementById('editTxTruckInput').value = tx.truckNo || '';
       document.getElementById('editTxSealInput').value = tx.sealNo || '';
       document.getElementById('editTxNoteInput').value = tx.note || '';
+      setQtyInputError(document.getElementById('editTxQtyInput'), document.getElementById('editTxQtyWarn'), '');
       document.getElementById('editTxModal').classList.remove('hidden');
     }
 
@@ -3999,12 +4262,20 @@
     async function saveEditTxModal(ev) {
       if (ev) ev.preventDefault();
       if (!requireStaff() || !editingTxId) return;
-      const qtyOut = parseStrictPositiveInt(document.getElementById('editTxQtyInput').value);
-      if (isNaN(qtyOut) || qtyOut <= 0) {
+      const editQtyEl = document.getElementById('editTxQtyInput');
+      const editQtyWarn = document.getElementById('editTxQtyWarn');
+      const qtyState = readStrictQtyInput(editQtyEl);
+      if (qtyState.empty || qtyState.invalid) {
         triggerFeedback('error');
-        showToast('Kuantiti mesti nombor bulat > 0');
+        setQtyInputError(editQtyEl, editQtyWarn, qtyState.invalid
+          ? '⚠️ Nilai perpuluhan tidak dibenarkan — guna nombor bulat sahaja.'
+          : '⚠️ Kuantiti mesti nombor bulat > 0.');
+        showToast('Kuantiti mesti nombor bulat > 0 (tanpa perpuluhan)');
+        editQtyEl.focus();
         return;
       }
+      setQtyInputError(editQtyEl, editQtyWarn, '');
+      const qtyOut = qtyState.value;
       const btn = document.getElementById('btnSaveEditTx');
       btn.disabled = true;
       setSyncStatus('syncing', 'Menyunting...');
@@ -4301,6 +4572,10 @@
     // INITIALIZE & PWA SERVICE WORKER
     // ==========================================
     try {
+      bindStaffModalEvents();
+      attachStrictIntKeyGuard(document.getElementById('fifoQtyInput'));
+      attachStrictIntKeyGuard(document.getElementById('outQtyInput'));
+      attachStrictIntKeyGuard(document.getElementById('editTxQtyInput'));
       applyTheme();
       updateStaffHeaderUI();
       setOutgoingJenis('KELUAR');
