@@ -1052,6 +1052,120 @@
  padding-right: 2px;
  }
 
+ /* MONTHLY & YTD SUMMARY CARD */
+ .msum-controls {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ flex-wrap: wrap;
+ margin-bottom: 8px;
+ }
+ .msum-controls select {
+ min-height: 38px;
+ padding: 6px 10px;
+ font-size: 13px;
+ font-weight: 800;
+ }
+ .msum-btn-compact {
+ width: auto;
+ min-height: 38px;
+ padding: 6px 10px;
+ font-size: 11.5px;
+ font-weight: 800;
+ flex-shrink: 0;
+ }
+ .msum-meta-bar {
+ font-size: 11px;
+ font-weight: 700;
+ color: var(--text-muted);
+ margin-bottom: 8px;
+ line-height: 1.4;
+ }
+ .msum-meta-bar.is-err {
+ color: var(--danger);
+ background: var(--danger-soft);
+ border: 1px solid var(--danger-border);
+ border-radius: 9px;
+ padding: 7px 9px;
+ }
+ .kpi-box.amber {
+ background: var(--amber-soft);
+ border-color: rgba(245, 158, 11, 0.45);
+ }
+ .kpi-box.amber .kpi-label,
+ .kpi-box.amber .kpi-val {
+ color: var(--amber-text);
+ }
+ .msum-table-wrap {
+ margin-top: 8px;
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ overflow-x: auto;
+ background: var(--surface);
+ }
+ .msum-table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 11.5px;
+ }
+ .msum-table th {
+ background: var(--surface-alt);
+ color: var(--text-muted);
+ font-size: 10px;
+ font-weight: 800;
+ text-transform: uppercase;
+ padding: 7px 8px;
+ text-align: left;
+ border-bottom: 1px solid var(--border);
+ white-space: nowrap;
+ }
+ .msum-table th.num,
+ .msum-table td.num {
+ text-align: right;
+ white-space: nowrap;
+ }
+ .msum-table td {
+ padding: 8px;
+ border-bottom: 1px solid var(--border);
+ vertical-align: middle;
+ }
+ .msum-table tbody tr:last-child td {
+ border-bottom: none;
+ }
+ .msum-table tbody tr.msum-row-click {
+ cursor: pointer;
+ transition: background 0.12s ease;
+ }
+ .msum-table tbody tr.msum-row-click:hover {
+ background: var(--surface-alt);
+ }
+ .msum-table tbody tr.msum-row-active {
+ background: var(--primary-soft);
+ }
+ .msum-table tbody tr.msum-row-zero {
+ opacity: 0.52;
+ }
+ .msum-table tfoot td {
+ background: var(--surface-alt);
+ font-weight: 900;
+ border-top: 1.5px solid var(--border);
+ padding: 8px;
+ }
+ .logs-month-banner {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ margin-bottom: 8px;
+ padding: 7px 10px;
+ border-radius: 10px;
+ background: var(--blue-soft);
+ border: 1px solid var(--blue-border);
+ color: var(--blue);
+ font-size: 11.5px;
+ font-weight: 800;
+ }
+
  /* HEALTH METRICS */
  .health-grid {
  display: grid;
@@ -1484,7 +1598,65 @@
 
  <!-- SUB-TAB A: LOG KELUAR -->
  <div id="hist-panel-logs">
+ <!-- KAD BOLEH LIPAT: RINGKASAN PENGELUARAN BULANAN & YTD -->
+ <div class="card kpi-card" id="monthlySummaryCard">
+ <button
+ type="button"
+ id="btnToggleMonthlySummary"
+ class="kpi-toggle-btn"
+ aria-expanded="true"
+ aria-controls="monthlySummaryBody"
+ >
+ <span class="kpi-toggle-left">
+ <span class="kpi-toggle-title">📅 Ringkasan Bulanan &amp; YTD</span>
+ <span id="monthlyCollapsedSummary" class="kpi-collapsed-summary mono hidden">YTD: 0 roll</span>
+ </span>
+ <span class="kpi-toggle-right">
+ <span id="monthlyToggleLabel" class="kpi-toggle-label">Sembunyi</span>
+ <span id="monthlyToggleChevron" class="kpi-toggle-chevron" aria-hidden="true">▴</span>
+ </span>
+ </button>
+ <div id="monthlySummaryBody" class="kpi-collapsible-body">
+ <div class="msum-controls">
+ <select id="monthlySummaryYearSelect" onchange="onMonthlySummaryYearChanged()" style="width:94px; flex-shrink:0;"></select>
+ <select id="monthlySummaryMonthSelect" onchange="onMonthlySummaryMonthChanged()" style="flex:1; min-width:130px;"></select>
+ <button type="button" id="btnRefreshMonthlySummary" class="btn-secondary msum-btn-compact" onclick="reloadMonthlySummaryNow()" title="Segarkan Ringkasan Bulanan">🔄</button>
+ <button type="button" id="btnCopyMonthlySummaryTSV" class="btn-sm-primary msum-btn-compact" onclick="copyMonthlySummaryTSV()" title="Salin Ringkasan (Excel TSV)">📋 TSV</button>
+ </div>
+ <div id="monthlySummaryStatus" class="msum-meta-bar">Aktif + Arkib (tanpa pendua)</div>
+ <div class="kpi-grid">
+ <div class="kpi-box danger">
+ <div id="msumDoLabel" class="kpi-label">DO Keluar</div>
+ <div id="msumDoVal" class="kpi-val mono">0</div>
+ <div id="msumDoPlt" class="kpi-sub mono">0 plt</div>
+ <div id="msumDoSub" class="kpi-sub">0 DO • 0 rekod</div>
+ </div>
+ <div class="kpi-box amber">
+ <div id="msumPelLabel" class="kpi-label">Pelarasan</div>
+ <div id="msumPelVal" class="kpi-val mono">0</div>
+ <div id="msumPelPlt" class="kpi-sub mono">0 plt</div>
+ <div id="msumPelSub" class="kpi-sub">0 rekod</div>
+ </div>
+ <div class="kpi-box primary">
+ <div id="msumYtdLabel" class="kpi-label">Jumlah YTD</div>
+ <div id="msumYtdVal" class="kpi-val mono">0</div>
+ <div id="msumYtdPlt" class="kpi-plt mono">0 plt</div>
+ <div id="msumYtdSub" class="kpi-sub">DO: 0 • Pel: 0</div>
+ </div>
+ </div>
+ <div class="seg-bar" style="margin-top:10px; margin-bottom:0;">
+ <button type="button" id="btnMsumViewMonths" class="seg-btn active blue" style="min-height:38px; padding:7px 8px; font-size:12px;" onclick="setMonthlySummaryView('months')">📊 Pecahan Bulanan</button>
+ <button type="button" id="btnMsumViewArticles" class="seg-btn" style="min-height:38px; padding:7px 8px; font-size:12px;" onclick="setMonthlySummaryView('articles')">🏷️ Pecahan Article</button>
+ </div>
+ <div id="monthlySummaryBreakdownContainer"></div>
+ </div>
+ </div>
+
  <div class="card" style="padding:12px;">
+ <div id="logsMonthFilterBanner" class="logs-month-banner hidden">
+ <span id="logsMonthFilterText">📅 Tapisan Bulan</span>
+ <button type="button" class="btn-secondary" style="width:auto; min-height:34px; padding:4px 10px; font-size:11px; color:var(--danger);" onclick="clearLogsMonthFilter()">✕ Reset</button>
+ </div>
  <div class="seg-bar three" style="margin-bottom:8px;">
  <button type="button" id="logsScopeActiveBtn" class="seg-btn active" onclick="setLogsScope('active')">Aktif</button>
  <button type="button" id="logsScopeArchiveBtn" class="seg-btn" onclick="setLogsScope('archive')">🗄️ Arkib</button>
@@ -2123,6 +2295,7 @@
  return {
  darkMode: false,
  kpiCollapsed: false,
+ monthlySummaryCollapsed: false,
  sheetUrl: DEFAULT_SHEET_URL,
  staffName: '',
  sessionToken: '',
@@ -2174,6 +2347,7 @@
  delete merged.staffPin;
 
  merged.kpiCollapsed = !!merged.kpiCollapsed;
+ merged.monthlySummaryCollapsed = !!merged.monthlySummaryCollapsed;
  merged.sheetUrl = (merged.sheetUrl && String(merged.sheetUrl).trim()) ? String(merged.sheetUrl).trim() : DEFAULT_SHEET_URL;
  merged.staffName = String(merged.staffName || '').trim().toUpperCase();
  merged.sessionToken = String(merged.sessionToken || '').trim();
@@ -2235,6 +2409,13 @@
  let archiveLogsLastError = '';
  let closedLotDoCache = {};
  let activeClosedLotDoState = { lot: null, logs: [] };
+ let monthlySummaryCacheByYear = {};
+ let monthlySummaryLoadingYear = '';
+ let monthlySummaryLastError = '';
+ let selectedMonthlySummaryYear = '';
+ let selectedMonthlySummaryMonth = '';
+ let currentMonthlySummaryView = 'months';
+ let selectedLogsMonthFilter = '';
 
  function resetExtraLogsCache() {
  extraFetchedLogs = [];
@@ -2245,6 +2426,9 @@
  archiveLogsLoadingKey = '';
  archiveLogsLastError = '';
  closedLotDoCache = {};
+ monthlySummaryCacheByYear = {};
+ monthlySummaryLoadingYear = '';
+ monthlySummaryLastError = '';
  }
 
  function saveState() {
@@ -2424,6 +2608,7 @@
  fifoTempSkippedLots = [];
  selectedArticleFilter = 'ALL';
  selectedItemMasterFilter = 'ALL';
+ selectedLogsMonthFilter = '';
 
  saveState();
  updateStaffHeaderUI();
@@ -2614,7 +2799,7 @@
  const url = (state.sheetUrl || '').trim();
  if (!url) throw new Error('URL Google Sheet belum ditetapkan.');
  const actionName = String((payload && payload.action) || 'addOutgoing').trim();
- const isReadAction = (actionName === 'pull' || actionName === 'getLogs' || actionName === 'getArchiveLogs' || actionName === 'getClosedLots' || actionName === 'verify');
+ const isReadAction = (actionName === 'pull' || actionName === 'getLogs' || actionName === 'getArchiveLogs' || actionName === 'getClosedLots' || actionName === 'getMonthlySummary' || actionName === 'verify');
  const timeoutMs = timeoutOverrideMs || (isReadAction ? FETCH_TIMEOUT_MS : WRITE_FETCH_TIMEOUT_MS);
 
  const bodyObj = Object.assign({ staffName: state.staffName || '', sessionToken: state.sessionToken || '' }, payload || {});
@@ -2805,7 +2990,9 @@
  });
  if (sub === 'logs') {
  updateLogsScopeUI();
+ renderMonthlySummaryCard();
  renderLogsList();
+ ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), false);
  if (currentLogsScope !== 'active') {
  const yearKey = ensureArchiveYearSelected();
  if (!Array.isArray(archiveLogsCacheByYear[yearKey]) && archiveLogsLoadingKey !== yearKey && !archiveLogsLastError) {
@@ -3352,6 +3539,7 @@
 
  async function openHistoryForLot(lotNo) {
  currentLogsScope = 'active';
+ selectedLogsMonthFilter = '';
  switchTab('history');
  switchHistorySubTab('logs');
  document.getElementById('filterLogsJenisSelect').value = 'all';
@@ -4240,6 +4428,489 @@
  // ==========================================
  // TAB 3: SEJARAH, LOT SELESAI & TETAPAN
  // ==========================================
+ const MALAY_MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+
+ function extractLogYearMonth(rec) {
+ if (!rec) return '';
+ const iso = String(rec.date || '').trim();
+ const mIso = /^(\d{4})-(\d{2})/.exec(iso);
+ if (mIso) return mIso[1] + '-' + mIso[2];
+ const disp = String(rec.dateDisplay || '').trim();
+ const mDisp = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(disp);
+ if (mDisp) return mDisp[3] + '-' + mDisp[2];
+ return '';
+ }
+
+ function formatMonthKeyLabel(monthKey) {
+ const m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || '').trim());
+ if (!m) return monthKey || '-';
+ const idx = parseInt(m[2], 10) - 1;
+ const name = MALAY_MONTH_NAMES_SHORT[idx] || m[2];
+ return name + ' ' + m[1];
+ }
+
+ function applyMonthlySummaryCollapseUI() {
+ const collapsed = !!state.monthlySummaryCollapsed;
+ const card = document.getElementById('monthlySummaryCard');
+ const btn = document.getElementById('btnToggleMonthlySummary');
+ const body = document.getElementById('monthlySummaryBody');
+ const summary = document.getElementById('monthlyCollapsedSummary');
+ const label = document.getElementById('monthlyToggleLabel');
+
+ if (card) card.classList.toggle('is-collapsed', collapsed);
+ if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+ if (body) body.classList.toggle('hidden', collapsed);
+ if (summary) summary.classList.toggle('hidden', !collapsed);
+ if (label) label.textContent = collapsed ? 'Buka' : 'Sembunyi';
+ }
+
+ function toggleMonthlySummaryCard() {
+ state.monthlySummaryCollapsed = !state.monthlySummaryCollapsed;
+ applyMonthlySummaryCollapseUI();
+ triggerFeedback('tick');
+ saveState();
+ if (!state.monthlySummaryCollapsed && currentTab === 'history' && currentHistSubTab === 'logs') {
+ ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), false);
+ }
+ }
+
+ function bindMonthlySummaryToggleEvents() {
+ const btn = document.getElementById('btnToggleMonthlySummary');
+ if (btn) btn.addEventListener('click', toggleMonthlySummaryCard);
+ }
+
+ function getMonthlySummaryAvailableYears() {
+ const years = new Set();
+ const curYear = String(new Date().getFullYear());
+ years.add(curYear);
+ getAvailableArchiveYears().forEach(function(y) {
+ if (/^\d{4}$/.test(String(y || ''))) years.add(String(y));
+ });
+ Object.keys(monthlySummaryCacheByYear || {}).forEach(function(k) {
+ const d = monthlySummaryCacheByYear[k];
+ if (d && Array.isArray(d.availableYears)) {
+ d.availableYears.forEach(function(y) {
+ if (/^\d{4}$/.test(String(y || ''))) years.add(String(y));
+ });
+ }
+ });
+ return Array.from(years).sort().reverse();
+ }
+
+ function ensureMonthlySummaryYearSelected() {
+ const years = getMonthlySummaryAvailableYears();
+ if (!selectedMonthlySummaryYear || years.indexOf(selectedMonthlySummaryYear) === -1) {
+ selectedMonthlySummaryYear = years[0] || String(new Date().getFullYear());
+ }
+ return selectedMonthlySummaryYear;
+ }
+
+ function getDefaultMonthForSummaryData(data) {
+ if (!data || !Array.isArray(data.months)) return 'YTD';
+ const curMk = String(data.currentMonthKey || '');
+ if (curMk && data.months.some(function(m) { return m.monthKey === curMk && m.txCount > 0; })) {
+ return curMk;
+ }
+ for (let i = data.months.length - 1; i >= 0; i--) {
+ if (data.months[i] && data.months[i].txCount > 0) {
+ return data.months[i].monthKey;
+ }
+ }
+ if (curMk && curMk.indexOf(String(data.year || '') + '-') === 0) {
+ return curMk;
+ }
+ return 'YTD';
+ }
+
+ function populateMonthlySummarySelectors(data) {
+ const yearSel = document.getElementById('monthlySummaryYearSelect');
+ const monthSel = document.getElementById('monthlySummaryMonthSelect');
+ const years = getMonthlySummaryAvailableYears();
+ const activeYear = ensureMonthlySummaryYearSelected();
+
+ if (yearSel) {
+ yearSel.innerHTML = '';
+ years.forEach(function(y) {
+ const opt = document.createElement('option');
+ opt.value = y;
+ opt.textContent = y;
+ if (y === activeYear) opt.selected = true;
+ yearSel.appendChild(opt);
+ });
+ }
+
+ if (monthSel) {
+ const monthsList = (data && Array.isArray(data.months) && data.months.length === 12)
+ ? data.months
+ : MALAY_MONTH_NAMES_SHORT.map(function(shortLbl, idx) {
+ const mm = String(idx + 1).padStart(2, '0');
+ return { monthKey: activeYear + '-' + mm, label: shortLbl + ' ' + activeYear, totalRolls: 0, txCount: 0 };
+ });
+
+ const validKeys = ['YTD'].concat(monthsList.map(function(m) { return m.monthKey; }));
+ if (!selectedMonthlySummaryMonth || validKeys.indexOf(selectedMonthlySummaryMonth) === -1) {
+ selectedMonthlySummaryMonth = data ? getDefaultMonthForSummaryData(data) : 'YTD';
+ }
+
+ monthSel.innerHTML = '';
+ const ytdOpt = document.createElement('option');
+ ytdOpt.value = 'YTD';
+ const ytdTotal = (data && data.ytd) ? data.ytd.totalRolls : 0;
+ ytdOpt.textContent = 'Semua Bulan / YTD ' + activeYear + (data ? (' (' + formatNum(ytdTotal) + 'r)') : '');
+ if (selectedMonthlySummaryMonth === 'YTD') ytdOpt.selected = true;
+ monthSel.appendChild(ytdOpt);
+
+ monthsList.forEach(function(m) {
+ const opt = document.createElement('option');
+ opt.value = m.monthKey;
+ opt.textContent = m.label + (m.totalRolls > 0 ? (' (' + formatNum(m.totalRolls) + 'r)') : '');
+ if (m.monthKey === selectedMonthlySummaryMonth) opt.selected = true;
+ monthSel.appendChild(opt);
+ });
+ }
+ }
+
+ async function ensureMonthlySummaryLoaded(yearStr, forceFresh) {
+ const yr = String(yearStr || ensureMonthlySummaryYearSelected()).trim() || String(new Date().getFullYear());
+ if (!forceFresh && monthlySummaryCacheByYear[yr]) {
+ renderMonthlySummaryCard();
+ return monthlySummaryCacheByYear[yr];
+ }
+ if (!isStaffAuthorized()) return null;
+ if (navigator.onLine === false) {
+ monthlySummaryLastError = 'Peranti sedang offline — ringkasan bulanan memerlukan sambungan internet.';
+ renderMonthlySummaryCard();
+ return null;
+ }
+ if (monthlySummaryLoadingYear === yr) return null;
+
+ monthlySummaryLoadingYear = yr;
+ monthlySummaryLastError = '';
+ const refBtn = document.getElementById('btnRefreshMonthlySummary');
+ if (refBtn) refBtn.disabled = true;
+ renderMonthlySummaryCard();
+
+ try {
+ const data = await postActionToServer({
+ action: 'getMonthlySummary',
+ year: yr,
+ fresh: !!forceFresh
+ }, FETCH_TIMEOUT_MS);
+ if (data && data.ok) {
+ monthlySummaryCacheByYear[yr] = data;
+ if (!selectedMonthlySummaryMonth || (selectedMonthlySummaryMonth !== 'YTD' && selectedMonthlySummaryMonth.indexOf(yr + '-') !== 0)) {
+ selectedMonthlySummaryMonth = getDefaultMonthForSummaryData(data);
+ }
+ if (forceFresh) {
+ triggerFeedback('tick');
+ showToast('✓ Ringkasan Bulanan ' + yr + ' dikemas kini (' + formatNum(data.ytd ? data.ytd.totalRolls : 0) + ' roll YTD)');
+ }
+ return data;
+ }
+ return null;
+ } catch (err) {
+ console.error('ensureMonthlySummaryLoaded error:', err);
+ if (!(err && err.unauthorized)) {
+ monthlySummaryLastError = (err && err.message) ? err.message : 'Gagal memuat ringkasan bulanan. Pastikan Code.gs sudah di-deploy versi terkini.';
+ }
+ return null;
+ } finally {
+ monthlySummaryLoadingYear = '';
+ if (refBtn) refBtn.disabled = false;
+ if (currentTab === 'history' && currentHistSubTab === 'logs') {
+ renderMonthlySummaryCard();
+ }
+ }
+ }
+
+ async function onMonthlySummaryYearChanged() {
+ const sel = document.getElementById('monthlySummaryYearSelect');
+ selectedMonthlySummaryYear = sel ? sel.value : ensureMonthlySummaryYearSelected();
+ selectedMonthlySummaryMonth = '';
+ monthlySummaryLastError = '';
+ triggerFeedback('tick');
+ renderMonthlySummaryCard();
+ await ensureMonthlySummaryLoaded(selectedMonthlySummaryYear, false);
+ }
+
+ function onMonthlySummaryMonthChanged() {
+ const sel = document.getElementById('monthlySummaryMonthSelect');
+ selectedMonthlySummaryMonth = sel ? sel.value : 'YTD';
+ triggerFeedback('tick');
+ renderMonthlySummaryCard();
+ }
+
+ async function reloadMonthlySummaryNow() {
+ if (!requireStaff()) return;
+ const yr = ensureMonthlySummaryYearSelected();
+ delete monthlySummaryCacheByYear[yr];
+ monthlySummaryLastError = '';
+ await ensureMonthlySummaryLoaded(yr, true);
+ }
+
+ function setMonthlySummaryView(view) {
+ currentMonthlySummaryView = view === 'articles' ? 'articles' : 'months';
+ triggerFeedback('tick');
+ renderMonthlySummaryCard();
+ }
+
+ async function filterLogsBySummaryMonth(monthKey) {
+ if (!monthKey || monthKey === 'YTD') {
+ clearLogsMonthFilter();
+ return;
+ }
+ selectedMonthlySummaryMonth = monthKey;
+ selectedLogsMonthFilter = monthKey;
+ const yr = monthKey.slice(0, 4);
+ currentLogsScope = 'all';
+ selectedArchiveLogsYear = yr;
+ triggerFeedback('tick');
+ updateLogsScopeUI();
+ renderMonthlySummaryCard();
+ renderLogsList();
+ await ensureArchiveLogsLoaded(yr, false);
+ showToast('📅 Menapis log: ' + formatMonthKeyLabel(monthKey) + ' (Aktif + Arkib)');
+ }
+
+ function filterLogsBySummaryArticle(articleCode) {
+ const clean = String(articleCode || '').trim().toUpperCase();
+ if (!clean) return;
+ const searchEl = document.getElementById('searchLogsInput');
+ if (searchEl) searchEl.value = clean;
+ if (selectedMonthlySummaryMonth && selectedMonthlySummaryMonth !== 'YTD') {
+ filterLogsBySummaryMonth(selectedMonthlySummaryMonth);
+ return;
+ }
+ currentLogsScope = 'all';
+ selectedArchiveLogsYear = ensureMonthlySummaryYearSelected();
+ triggerFeedback('tick');
+ updateLogsScopeUI();
+ renderLogsList();
+ ensureArchiveLogsLoaded(selectedArchiveLogsYear, false);
+ showToast('🏷️ Menapis log Article: ' + clean);
+ }
+
+ function clearLogsMonthFilter() {
+ if (!selectedLogsMonthFilter) return;
+ selectedLogsMonthFilter = '';
+ triggerFeedback('tick');
+ renderMonthlySummaryCard();
+ renderLogsList();
+ }
+
+ function renderMonthlySummaryCard() {
+ applyMonthlySummaryCollapseUI();
+ const yr = ensureMonthlySummaryYearSelected();
+ const data = monthlySummaryCacheByYear[yr] || null;
+ populateMonthlySummarySelectors(data);
+
+ const btnMonths = document.getElementById('btnMsumViewMonths');
+ const btnArts = document.getElementById('btnMsumViewArticles');
+ if (btnMonths) {
+ btnMonths.classList.toggle('active', currentMonthlySummaryView === 'months');
+ btnMonths.classList.toggle('blue', currentMonthlySummaryView === 'months');
+ }
+ if (btnArts) {
+ btnArts.classList.toggle('active', currentMonthlySummaryView === 'articles');
+ btnArts.classList.toggle('blue', currentMonthlySummaryView === 'articles');
+ }
+
+ const statusEl = document.getElementById('monthlySummaryStatus');
+ const breakdownEl = document.getElementById('monthlySummaryBreakdownContainer');
+ const collapsedEl = document.getElementById('monthlyCollapsedSummary');
+ const isLoading = monthlySummaryLoadingYear === yr;
+
+ const ytd = (data && data.ytd) ? data.ytd : {
+ year: yr, keluarRolls: 0, keluarTxCount: 0, pelarasanRolls: 0, pelarasanTxCount: 0,
+ totalRolls: 0, txCount: 0, activeRolls: 0, archivedRolls: 0, uniqueDoCount: 0, lotCount: 0, articles: []
+ };
+ const monthsList = (data && Array.isArray(data.months)) ? data.months : [];
+ const selMonthObj = (selectedMonthlySummaryMonth && selectedMonthlySummaryMonth !== 'YTD')
+ ? (monthsList.find(function(m) { return m.monthKey === selectedMonthlySummaryMonth; }) || null)
+ : null;
+ const focus = selMonthObj || ytd;
+ const focusLabel = selMonthObj ? selMonthObj.label : ('YTD ' + yr);
+
+ const doPlt = calcPalletInfo(focus.keluarRolls);
+ const pelPlt = calcPalletInfo(focus.pelarasanRolls);
+ const ytdPlt = calcPalletInfo(ytd.totalRolls);
+
+ document.getElementById('msumDoLabel').textContent = selMonthObj ? ('DO • ' + selMonthObj.shortLabel) : ('DO • YTD ' + yr);
+ document.getElementById('msumDoVal').textContent = formatNum(focus.keluarRolls);
+ document.getElementById('msumDoPlt').innerHTML = doPlt.compactHtml;
+ document.getElementById('msumDoSub').textContent = formatNum(focus.uniqueDoCount || 0) + ' DO • ' + formatNum(focus.keluarTxCount || 0) + ' rekod';
+
+ document.getElementById('msumPelLabel').textContent = selMonthObj ? ('Pelarasan • ' + selMonthObj.shortLabel) : 'Pelarasan YTD';
+ document.getElementById('msumPelVal').textContent = formatNum(focus.pelarasanRolls);
+ document.getElementById('msumPelPlt').innerHTML = pelPlt.compactHtml;
+ document.getElementById('msumPelSub').textContent = formatNum(focus.pelarasanTxCount || 0) + ' rekod';
+
+ document.getElementById('msumYtdLabel').textContent = 'Jumlah YTD ' + yr;
+ document.getElementById('msumYtdVal').textContent = formatNum(ytd.totalRolls);
+ document.getElementById('msumYtdPlt').innerHTML = ytdPlt.compactHtml;
+ document.getElementById('msumYtdSub').textContent = 'DO: ' + formatNum(ytd.keluarRolls) + ' • Pel: ' + formatNum(ytd.pelarasanRolls);
+
+ if (collapsedEl) {
+ collapsedEl.textContent = selMonthObj
+ ? (selMonthObj.shortLabel + ': ' + formatNum(selMonthObj.totalRolls) + 'r • YTD: ' + formatNum(ytd.totalRolls) + 'r')
+ : ('YTD ' + yr + ': ' + formatNum(ytd.totalRolls) + ' roll');
+ }
+
+ if (statusEl) {
+ statusEl.classList.remove('is-err');
+ if (isLoading) {
+ statusEl.textContent = '⏳ Mengira ringkasan bulanan ' + yr + ' (Log Aktif + Fail Arkib)...';
+ } else if (monthlySummaryLastError) {
+ statusEl.classList.add('is-err');
+ statusEl.innerHTML = '⚠️ ' + escapeHtml(monthlySummaryLastError) +
+ ' <button type="button" onclick="reloadMonthlySummaryNow()" style="background:transparent; color:var(--danger); text-decoration:underline; font-size:11px; padding:0 4px;">Cuba Semula</button>';
+ } else if (data) {
+ const archFilesCount = Array.isArray(data.archiveFilesRead) ? data.archiveFilesRead.length : 0;
+ statusEl.textContent = focusLabel + ': ' + formatNum(focus.totalRolls) + ' roll (' +
+ 'Aktif: ' + formatNum(focus.activeRolls || 0) + ' • Arkib: ' + formatNum(focus.archivedRolls || 0) +
+ ') • ' + archFilesCount + ' fail arkib disemak';
+ } else {
+ statusEl.textContent = 'Tekan 🔄 untuk memuat ringkasan pengeluaran ' + yr + '.';
+ }
+ }
+
+ if (!breakdownEl) return;
+ breakdownEl.innerHTML = '';
+
+ if (isLoading && !data) {
+ breakdownEl.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:11.5px; font-weight:700;">⏳ Memuat jadual pecahan...</div>';
+ return;
+ }
+ if (!data) return;
+
+ if (currentMonthlySummaryView === 'months') {
+ const rowsHtml = monthsList.map(function(m) {
+ const isSelected = selectedMonthlySummaryMonth === m.monthKey || selectedLogsMonthFilter === m.monthKey;
+ const isZero = m.txCount === 0;
+ const cls = 'msum-row-click' + (isSelected ? ' msum-row-active' : '') + (isZero ? ' msum-row-zero' : '');
+ const pInfo = calcPalletInfo(m.totalRolls);
+ return '<tr class="' + cls + '" data-msum-month="' + escapeHtml(m.monthKey) + '">' +
+ '<td><b>' + escapeHtml(m.shortLabel) + '</b>' + (selectedLogsMonthFilter === m.monthKey ? ' <span class="pill pill-aktif" style="font-size:9px; padding:1px 5px;">Tapis</span>' : '') + '</td>' +
+ '<td class="num mono" style="color:var(--danger); font-weight:800;">' + formatNum(m.keluarRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--amber-text); font-weight:700;">' + formatNum(m.pelarasanRolls) + '</td>' +
+ '<td class="num mono"><b>' + formatNum(m.totalRolls) + '</b><div style="font-size:9.5px; color:var(--text-muted);">' + pInfo.compactHtml + '</div></td>' +
+ '<td class="num mono">' + formatNum(m.uniqueDoCount) + '</td>' +
+ '</tr>';
+ }).join('');
+
+ breakdownEl.innerHTML =
+ '<div class="msum-table-wrap">' +
+ '<table class="msum-table">' +
+ '<thead><tr>' +
+ '<th>Bulan</th>' +
+ '<th class="num">DO</th>' +
+ '<th class="num">Pelarasan</th>' +
+ '<th class="num">Jumlah</th>' +
+ '<th class="num">Bil DO</th>' +
+ '</tr></thead>' +
+ '<tbody>' + rowsHtml + '</tbody>' +
+ '<tfoot><tr>' +
+ '<td>YTD ' + escapeHtml(yr) + '</td>' +
+ '<td class="num mono" style="color:var(--danger);">' + formatNum(ytd.keluarRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--amber-text);">' + formatNum(ytd.pelarasanRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--primary);">' + formatNum(ytd.totalRolls) + '</td>' +
+ '<td class="num mono">' + formatNum(ytd.uniqueDoCount) + '</td>' +
+ '</tr></tfoot>' +
+ '</table>' +
+ '</div>' +
+ '<div style="font-size:10.5px; color:var(--text-muted); margin-top:6px;">💡 Tap mana-mana baris bulan untuk menapis terus senarai log (Aktif + Arkib) di bawah.</div>';
+
+ breakdownEl.querySelectorAll('[data-msum-month]').forEach(function(tr) {
+ tr.onclick = function() {
+ const mk = tr.getAttribute('data-msum-month');
+ if (selectedLogsMonthFilter === mk) {
+ clearLogsMonthFilter();
+ } else {
+ filterLogsBySummaryMonth(mk);
+ }
+ };
+ });
+ } else {
+ const articles = Array.isArray(focus.articles) ? focus.articles : [];
+ if (!articles.length) {
+ breakdownEl.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:11.5px;">Tiada transaksi keluar bagi ' + escapeHtml(focusLabel) + '.</div>';
+ return;
+ }
+ const artRowsHtml = articles.map(function(a) {
+ const pInfo = calcPalletInfo(a.totalRolls);
+ return '<tr class="msum-row-click" data-msum-art="' + escapeHtml(a.article) + '">' +
+ '<td><span class="pill pill-art">' + escapeHtml(a.article) + '</span><div style="font-size:9.5px; color:var(--text-muted); margin-top:2px;">' + formatNum(a.lotCount) + ' lot • ' + formatNum(a.txCount) + ' rekod</div></td>' +
+ '<td class="num mono" style="color:var(--danger); font-weight:800;">' + formatNum(a.keluarRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--amber-text); font-weight:700;">' + formatNum(a.pelarasanRolls) + '</td>' +
+ '<td class="num mono"><b>' + formatNum(a.totalRolls) + '</b><div style="font-size:9.5px; color:var(--text-muted);">' + pInfo.compactHtml + '</div></td>' +
+ '</tr>';
+ }).join('');
+
+ breakdownEl.innerHTML =
+ '<div class="msum-table-wrap">' +
+ '<table class="msum-table">' +
+ '<thead><tr>' +
+ '<th>Article (' + escapeHtml(focusLabel) + ')</th>' +
+ '<th class="num">DO</th>' +
+ '<th class="num">Pelarasan</th>' +
+ '<th class="num">Jumlah</th>' +
+ '</tr></thead>' +
+ '<tbody>' + artRowsHtml + '</tbody>' +
+ '<tfoot><tr>' +
+ '<td>Jumlah (' + articles.length + ' Article)</td>' +
+ '<td class="num mono" style="color:var(--danger);">' + formatNum(focus.keluarRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--amber-text);">' + formatNum(focus.pelarasanRolls) + '</td>' +
+ '<td class="num mono" style="color:var(--primary);">' + formatNum(focus.totalRolls) + '</td>' +
+ '</tr></tfoot>' +
+ '</table>' +
+ '</div>' +
+ '<div style="font-size:10.5px; color:var(--text-muted); margin-top:6px;">💡 Tap mana-mana baris Article untuk menapis log keluar bagi Article tersebut.</div>';
+
+ breakdownEl.querySelectorAll('[data-msum-art]').forEach(function(tr) {
+ tr.onclick = function() {
+ filterLogsBySummaryArticle(tr.getAttribute('data-msum-art'));
+ };
+ });
+ }
+ }
+
+ async function copyMonthlySummaryTSV() {
+ const yr = ensureMonthlySummaryYearSelected();
+ let data = monthlySummaryCacheByYear[yr];
+ if (!data) {
+ data = await ensureMonthlySummaryLoaded(yr, false);
+ }
+ if (!data || !data.ytd) {
+ showToast('Tiada data ringkasan bulanan untuk disalin');
+ return;
+ }
+
+ const lines = [];
+ if (currentMonthlySummaryView === 'months') {
+ lines.push(['Bulan', 'DO_Keluar_Roll', 'Pelarasan_Roll', 'Jumlah_Roll', 'Aktif_Roll', 'Arkib_Roll', 'Bil_DO', 'Bil_Transaksi', 'Bil_Lot'].join('\t'));
+ (data.months || []).forEach(function(m) {
+ lines.push([m.label, m.keluarRolls, m.pelarasanRolls, m.totalRolls, m.activeRolls, m.archivedRolls, m.uniqueDoCount, m.txCount, m.lotCount].join('\t'));
+ });
+ const y = data.ytd;
+ lines.push(['YTD ' + yr, y.keluarRolls, y.pelarasanRolls, y.totalRolls, y.activeRolls, y.archivedRolls, y.uniqueDoCount, y.txCount, y.lotCount].join('\t'));
+ } else {
+ const selMonthObj = (selectedMonthlySummaryMonth && selectedMonthlySummaryMonth !== 'YTD')
+ ? ((data.months || []).find(function(m) { return m.monthKey === selectedMonthlySummaryMonth; }) || null)
+ : null;
+ const focus = selMonthObj || data.ytd;
+ const periodLbl = selMonthObj ? selMonthObj.label : ('YTD ' + yr);
+ lines.push(['Tempoh', 'Article', 'DO_Keluar_Roll', 'Pelarasan_Roll', 'Jumlah_Roll', 'Bil_DO', 'Bil_Transaksi', 'Bil_Lot'].join('\t'));
+ (focus.articles || []).forEach(function(a) {
+ lines.push([periodLbl, a.article, a.keluarRolls, a.pelarasanRolls, a.totalRolls, a.uniqueDoCount, a.txCount, a.lotCount].join('\t'));
+ });
+ lines.push([periodLbl, 'JUMLAH', focus.keluarRolls, focus.pelarasanRolls, focus.totalRolls, focus.uniqueDoCount, focus.txCount, focus.lotCount].join('\t'));
+ }
+
+ await copyTextToClipboard(lines.join('\n'));
+ triggerFeedback('tick');
+ showToast('✓ Ringkasan ' + (currentMonthlySummaryView === 'months' ? ('Bulanan ' + yr) : 'Article') + ' disalin (TSV Excel)');
+ }
+
  function getAvailableArchiveYears() {
  const years = new Set();
  const fromStats = (state.stats && Array.isArray(state.stats.archiveYears)) ? state.stats.archiveYears : [];
@@ -4521,7 +5192,9 @@
  function renderHistoryTab() {
  if (currentHistSubTab === 'logs') {
  updateLogsScopeUI();
+ renderMonthlySummaryCard();
  renderLogsList();
+ ensureMonthlySummaryLoaded(ensureMonthlySummaryYearSelected(), false);
  if (currentLogsScope !== 'active') {
  const yearKey = ensureArchiveYearSelected();
  if (!Array.isArray(archiveLogsCacheByYear[yearKey]) && archiveLogsLoadingKey !== yearKey && !archiveLogsLastError) {
@@ -4542,6 +5215,7 @@
  const q = (document.getElementById('searchLogsInput').value || '').trim().toUpperCase();
  const jenisFilter = document.getElementById('filterLogsJenisSelect').value;
  return getCurrentScopeBaseLogs().filter(function(r) {
+ if (selectedLogsMonthFilter && extractLogYearMonth(r) !== selectedLogsMonthFilter) return false;
  if (jenisFilter !== 'all' && r.jenis !== jenisFilter) return false;
  if (q) {
  const hay = (
@@ -4636,7 +5310,16 @@
  document.getElementById('logsSummaryCount').textContent =
  scopeLabel + ': ' + filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll' + truncHint;
 
- const logsSig = [currentLogsScope, yearKey, q, document.getElementById('filterLogsJenisSelect').value].join('|');
+ const monthBanner = document.getElementById('logsMonthFilterBanner');
+ const monthBannerText = document.getElementById('logsMonthFilterText');
+ if (monthBanner && monthBannerText) {
+ monthBanner.classList.toggle('hidden', !selectedLogsMonthFilter);
+ if (selectedLogsMonthFilter) {
+ monthBannerText.textContent = '📅 Tapisan Bulan: ' + formatMonthKeyLabel(selectedLogsMonthFilter) + ' (' + scopeLabel + ')';
+ }
+ }
+
+ const logsSig = [currentLogsScope, yearKey, selectedLogsMonthFilter, q, document.getElementById('filterLogsJenisSelect').value].join('|');
  if (logsSig !== logsFilterSig) {
  logsFilterSig = logsSig;
  logsRenderLimit = LIST_PAGE_SIZE;
@@ -4757,7 +5440,9 @@
  }
  const data = await fetchLogsFromServer(reqParams, '⏳ Menarik rekod penuh untuk eksport TSV...');
  if (data && Array.isArray(data.logs)) {
- rows = data.logs;
+ rows = selectedLogsMonthFilter
+ ? data.logs.filter(function(r) { return extractLogYearMonth(r) === selectedLogsMonthFilter; })
+ : data.logs;
  } else {
  copiedPartialWarning = true;
  }
@@ -5282,11 +5967,13 @@
  try {
  bindStaffModalEvents();
  bindKpiToggleEvents();
+ bindMonthlySummaryToggleEvents();
  attachStrictIntKeyGuard(document.getElementById('fifoQtyInput'));
  attachStrictIntKeyGuard(document.getElementById('outQtyInput'));
  attachStrictIntKeyGuard(document.getElementById('editTxQtyInput'));
  applyTheme();
  applyKpiCollapseUI();
+ applyMonthlySummaryCollapseUI();
  updateStaffHeaderUI();
  setOutgoingJenis('KELUAR');
  setOutgoingMode('fifo');
