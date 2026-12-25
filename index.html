@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V2.2</title>
+  <title>PVD Live Stock V2.3</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -921,7 +921,8 @@
     nav.bottom-nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      height: 60px;
+      min-height: 60px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--surface);
       border-top: 1px solid var(--border);
       z-index: 40;
@@ -929,7 +930,7 @@
     .nav-grid {
       max-width: 560px;
       margin: 0 auto;
-      height: 100%;
+      height: 60px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
     }
@@ -1052,7 +1053,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V2.2</div>
+          <div class="logo-badge">V2.3</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1061,7 +1062,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" id="btnRefreshLive" class="btn-sm-primary" onclick="pullLiveData({ syncTab: true })" title="Tarik Baki Live &amp; Kemas Kini Tab Baki_Live_PVD">🔄 Tarik</button>
+          <button type="button" id="btnRefreshLive" class="btn-sm-primary" onclick="pullLiveData({ syncTab: false })" title="Tarik Baki Live Terkini">🔄 Tarik</button>
           <button type="button" class="btn-sm-danger" onclick="switchTab('out')" title="Rekod Pengeluaran Roll">- Keluar</button>
           <button type="button" id="btnHeaderStaff" class="btn-icon" onclick="openStaffModal(false)" aria-label="Tetapan Staff &amp; Tema" title="Tetapan Staff &amp; Tema">👤</button>
         </div>
@@ -1193,7 +1194,7 @@
 
           <div style="margin-bottom:10px;">
             <label class="field-label">Jumlah Roll Keseluruhan Untuk DO Ini</label>
-            <input id="fifoQtyInput" type="number" inputmode="numeric" min="1" oninput="renderFifoAllocationPreview()" placeholder="Contoh: 440" class="mono" style="width:100%; font-size:17px; font-weight:900;" />
+            <input id="fifoQtyInput" type="number" inputmode="numeric" step="1" min="1" oninput="renderFifoAllocationPreview()" placeholder="Contoh: 440" class="mono" style="width:100%; font-size:17px; font-weight:900;" />
             <div class="quick-qty-row">
               <button type="button" class="qty-pill" onclick="addFifoQuickQty(22)">+22</button>
               <button type="button" class="qty-pill" onclick="addFifoQuickQty(44)">+44</button>
@@ -1237,7 +1238,7 @@
 
           <div style="margin-bottom:10px;">
             <label class="field-label">Kuantiti Roll Keluar</label>
-            <input id="outQtyInput" type="number" inputmode="numeric" min="1" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
+            <input id="outQtyInput" type="number" inputmode="numeric" step="1" min="1" placeholder="Masukkan bilangan roll (cth: 44)" class="mono" style="width:100%; font-size:16px; font-weight:900;" />
             <div class="quick-qty-row">
               <button type="button" class="qty-pill" onclick="addQuickQty(22)">+22 (1 Pallet)</button>
               <button type="button" class="qty-pill" onclick="addQuickQty(44)">+44 (2 Pallet)</button>
@@ -1404,7 +1405,7 @@
         <button type="button" id="btnCloseStaffModal" class="btn-icon" onclick="closeStaffModal()">✕</button>
       </div>
       <p id="staffModalDesc" style="margin:0 0 10px; font-size:12px; color:var(--text-muted); line-height:1.4;">
-        Masukkan nama Staff berdaftar untuk mengakses Baki Live dan merekod pengeluaran.
+        Masukkan Nama Staff berdaftar dan PIN untuk mengakses Baki Live serta merekod pengeluaran.
       </p>
       <div id="staffStatusBox" class="staff-status-box hidden"></div>
       <form onsubmit="verifyAndSaveStaff(event)">
@@ -1412,9 +1413,11 @@
           <label class="field-label">Nama Staff</label>
           <input id="staffNameInput" type="text" autocomplete="off" placeholder="Contoh: NAMA ANDA" style="width:100%; font-weight:800; text-transform:uppercase;" />
         </div>
-        <label style="display:block; font-size:12px; font-weight:800; margin:10px 0 4px;">PIN Staff</label>
+        <div style="margin-bottom:12px;">
+          <label class="field-label">PIN Staff</label>
           <input id="staffPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN anda" style="width:100%; font-size:16px; font-weight:800;" />
-        <button type="submit" id="btnVerifyStaff" class="btn-primary">✓ Sahkan Nama Staff</button>
+        </div>
+        <button type="submit" id="btnVerifyStaff" class="btn-primary">✓ Sahkan Staff &amp; PIN</button>
       </form>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <button type="button" id="btnToggleThemeInModal" class="btn-secondary" onclick="toggleDarkMode()">
@@ -1479,7 +1482,7 @@
           </div>
           <div>
             <label class="field-label">Kuantiti Roll Keluar</label>
-            <input id="editTxQtyInput" type="number" inputmode="numeric" min="1" required class="mono" style="width:100%; font-weight:900;" />
+            <input id="editTxQtyInput" type="number" inputmode="numeric" step="1" min="1" required class="mono" style="width:100%; font-weight:900;" />
           </div>
         </div>
         <div class="form-grid-2">
@@ -1529,11 +1532,13 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V2.2';
+    const APP_VERSION = 'V2.3';
     const STORAGE_KEY = 'pvd_live_stock_v1_6';
     const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const PENDING_BACKUP_KEY = 'pvd_live_stock_pending_v1';
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
+    const WRITE_FETCH_TIMEOUT_MS = 45000;
     const ROLLS_PER_PALLET = 22;
 
     // ==========================================
@@ -1550,6 +1555,13 @@
 
     function compareLotNoAsc(a, b) {
       return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    function parseStrictPositiveInt(raw) {
+      const t = String(raw === undefined || raw === null ? '' : raw).replace(/[\s,]/g, '');
+      if (!/^\d+$/.test(t)) return NaN;
+      const n = parseInt(t, 10);
+      return n > 0 ? n : NaN;
     }
 
     // 1 pallet = 22 Roll; jika baki tidak genap 22 roll, jana remark jelas
@@ -1711,6 +1723,129 @@
     }
 
     // ==========================================
+    // SANDARAN DATA TERTUNDA (NAMESPACE KHUSUS)
+    // ==========================================
+    function hasPendingWork(st) {
+      const target = st || state;
+      if (!target) return false;
+      return (
+        (Array.isArray(target.offlineQueue) && target.offlineQueue.length > 0) ||
+        (Array.isArray(target.draftCart) && target.draftCart.length > 0) ||
+        (Array.isArray(target.failedQueue) && target.failedQueue.length > 0)
+      );
+    }
+
+    function buildPendingSummaryText(st, prevStaffOverride) {
+      const target = st || state;
+      const parts = [];
+      const qLen = (target.offlineQueue || []).length;
+      const dLen = (target.draftCart || []).length;
+      const fLen = (target.failedQueue || []).length;
+      if (qLen > 0) parts.push(qLen + ' giliran offline');
+      if (dLen > 0) parts.push(dLen + ' draf DO');
+      if (fLen > 0) parts.push(fLen + ' ditolak');
+
+      const prevStaff = String(
+        prevStaffOverride !== undefined ? prevStaffOverride : (target.pendingPrevStaff || '')
+      ).trim().toUpperCase();
+      const curStaff = String(target.staffName || '').trim().toUpperCase();
+      const ownerNote = (prevStaff && curStaff && prevStaff !== curStaff)
+        ? (' • rekod asal: ' + prevStaff)
+        : '';
+
+      return parts.join(', ') + ownerNote;
+    }
+
+    function readPendingBackup() {
+      try {
+        const raw = localStorage.getItem(PENDING_BACKUP_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return {
+          savedAt: String(parsed.savedAt || ''),
+          previousStaff: String(parsed.previousStaff || '').trim().toUpperCase(),
+          reason: String(parsed.reason || '').trim(),
+          needsReview: !!parsed.needsReview,
+          draftCart: Array.isArray(parsed.draftCart) ? parsed.draftCart : [],
+          offlineQueue: Array.isArray(parsed.offlineQueue) ? parsed.offlineQueue : [],
+          failedQueue: Array.isArray(parsed.failedQueue) ? parsed.failedQueue : []
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function mergeUniqueByKey(primaryArr, backupArr, keyFn) {
+      const out = Array.isArray(primaryArr) ? primaryArr.slice() : [];
+      const seen = new Set(out.map(keyFn).filter(Boolean));
+      (Array.isArray(backupArr) ? backupArr : []).forEach(function(item) {
+        const key = keyFn(item);
+        if (key && seen.has(key)) return;
+        if (key) seen.add(key);
+        out.push(item);
+      });
+      return out;
+    }
+
+    function mergePendingBackupIntoState(targetState) {
+      const backup = readPendingBackup();
+      if (!backup) return targetState;
+      targetState.draftCart = mergeUniqueByKey(targetState.draftCart, backup.draftCart, function(d) {
+        return d && d.txId ? String(d.txId) : '';
+      });
+      targetState.offlineQueue = mergeUniqueByKey(targetState.offlineQueue, backup.offlineQueue, function(q) {
+        return q && q.id ? String(q.id) : '';
+      });
+      targetState.failedQueue = mergeUniqueByKey(targetState.failedQueue, backup.failedQueue, function(f) {
+        return f && f.id ? String(f.id) : '';
+      });
+      if (backup.needsReview && hasPendingWork(targetState)) {
+        targetState.pendingNeedsReview = true;
+      }
+      if (!targetState.pendingPrevStaff && backup.previousStaff && hasPendingWork(targetState)) {
+        targetState.pendingPrevStaff = backup.previousStaff;
+      }
+      return targetState;
+    }
+
+    function syncPendingBackupStorage(explicitPrevStaff, reason) {
+      try {
+        if (hasPendingWork(state)) {
+          const existing = readPendingBackup();
+          const prevStaff = String(
+            explicitPrevStaff !== undefined
+              ? explicitPrevStaff
+              : (state.pendingPrevStaff || (existing && existing.previousStaff) || state.staffName || '')
+          ).trim().toUpperCase();
+          localStorage.setItem(PENDING_BACKUP_KEY, JSON.stringify({
+            version: 1,
+            savedAt: new Date().toISOString(),
+            previousStaff: prevStaff,
+            reason: String(reason || (existing && existing.reason) || '').trim(),
+            needsReview: !!state.pendingNeedsReview,
+            draftCart: state.draftCart,
+            offlineQueue: state.offlineQueue,
+            failedQueue: state.failedQueue
+          }));
+        } else if (isStaffAuthorized()) {
+          localStorage.removeItem(PENDING_BACKUP_KEY);
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan sandaran data tertunda:', e);
+      }
+    }
+
+    function showPendingRecoveryNotice() {
+      if (!hasPendingWork(state)) return;
+      const summary = buildPendingSummaryText(state);
+      const actionHint = state.offlineQueue.length > 0
+        ? 'Semak di Tetapan > Giliran Offline dan klik "Cuba Hantar Giliran" untuk menyegerakkan.'
+        : 'Semak di tab Pengeluaran / Tetapan sebelum menghantar.';
+      showErrorBanner('📌 Data tertunda dipulihkan (' + summary + '). ' + actionHint);
+    }
+
+    // ==========================================
     // STATE MANAGEMENT
     // ==========================================
     function createInitialState() {
@@ -1731,13 +1866,18 @@
           specialLotsCount: 0,
           specialBalance: 0,
           activeOutRows: 0,
+          recentLogsLimit: 200,
+          recentLogsReturned: 0,
+          logsTruncated: false,
           totalInActive: 0,
           totalOutActive: 0,
           totalLiveBalance: 0
         },
         draftCart: [],
         offlineQueue: [],
-        failedQueue: []
+        failedQueue: [],
+        pendingNeedsReview: false,
+        pendingPrevStaff: ''
       };
     }
 
@@ -1753,9 +1893,9 @@
             }
           }
         }
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
         const base = createInitialState();
+        if (!raw) return mergePendingBackupIntoState(base);
+        const parsed = JSON.parse(raw);
         const merged = Object.assign(base, parsed || {});
         merged.sheetUrl = (merged.sheetUrl && String(merged.sheetUrl).trim()) ? String(merged.sheetUrl).trim() : DEFAULT_SHEET_URL;
         merged.staffName = String(merged.staffName || '').trim().toUpperCase();
@@ -1768,9 +1908,11 @@
         merged.draftCart = Array.isArray(merged.draftCart) ? merged.draftCart : [];
         merged.offlineQueue = Array.isArray(merged.offlineQueue) ? merged.offlineQueue : [];
         merged.failedQueue = Array.isArray(merged.failedQueue) ? merged.failedQueue : [];
-        return merged;
+        merged.pendingNeedsReview = !!merged.pendingNeedsReview;
+        merged.pendingPrevStaff = String(merged.pendingPrevStaff || '').trim().toUpperCase();
+        return mergePendingBackupIntoState(merged);
       } catch (e) {
-        return createInitialState();
+        return mergePendingBackupIntoState(createInitialState());
       }
     }
 
@@ -1787,14 +1929,30 @@
     let closingLotNo = null;
     let specialModalLotNo = null;
     let isQueueRunning = false;
+    let queueRetryTimer = null;
     let toastTimer = null;
+    let extraFetchedLogs = [];
+    let extraLogsLoadedAll = false;
+    let extraLogsFetchedLots = {};
+    let isFetchingExtraLogs = false;
+
+    function resetExtraLogsCache() {
+      extraFetchedLogs = [];
+      extraLogsLoadedAll = false;
+      extraLogsFetchedLots = {};
+    }
 
     function saveState() {
+      if (!hasPendingWork(state) && isStaffAuthorized()) {
+        state.pendingNeedsReview = false;
+        state.pendingPrevStaff = '';
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         showErrorBanner('Storan pelayar hampir penuh.');
       }
+      syncPendingBackupStorage();
     }
 
     function showToast(msg) {
@@ -1822,7 +1980,7 @@
     // PENGESAHAN STAFF (GATE)
     // ==========================================
     function isStaffAuthorized() {
-      return !!(state.staffVerified && state.staffName && state.staffName.trim());
+      return !!(state.staffVerified && state.staffName && state.staffName.trim() && state.staffPin && state.staffPin.trim());
     }
 
     function updateStaffHeaderUI() {
@@ -1884,6 +2042,11 @@
 
       if (isStaffAuthorized()) {
         setStaffModalStatus('✓ Disahkan sebagai: ' + state.staffName, 'ok');
+      } else if (hasPendingWork(state)) {
+        setStaffModalStatus(
+          '💾 Data tertunda dilindungi (' + buildPendingSummaryText(state) + '). Log masuk semula untuk menyemak & menyegerakkan.',
+          'ok'
+        );
       } else {
         setStaffModalStatus('', '');
       }
@@ -1899,6 +2062,20 @@
     }
 
     function handleUnauthorized(msg) {
+      clearTimeout(queueRetryTimer);
+      queueRetryTimer = null;
+
+      const prevStaff = state.staffName || state.pendingPrevStaff || '';
+      const hasPending = hasPendingWork(state);
+      if (hasPending) {
+        state.pendingNeedsReview = true;
+        if (!state.pendingPrevStaff && prevStaff) {
+          state.pendingPrevStaff = prevStaff;
+        }
+        // Sandarkan dahulu sebelum sesi/auth dikosongkan
+        syncPendingBackupStorage(state.pendingPrevStaff || prevStaff, msg || 'Sesi tamat / tidak sah');
+      }
+
       state.staffVerified = false;
       state.staffName = '';
       state.staffPin = '';
@@ -1906,17 +2083,26 @@
       state.closedLots = [];
       state.recentLogs = [];
       state.articleSummary = [];
-      state.draftCart = [];
-      state.offlineQueue = [];
-      state.failedQueue = [];
+      resetExtraLogsCache();
       fifoTempSkippedLots = [];
       selectedArticleFilter = 'ALL';
       selectedItemMasterFilter = 'ALL';
+
       saveState();
       updateStaffHeaderUI();
+      setSyncStatus('error', hasPending ? undefined : 'Perlu Log Masuk');
       renderAll();
       openStaffModal(true);
-      setStaffModalStatus('⛔ ' + (msg || 'Nama Staff tidak sah atau akses dibatalkan.'), 'err');
+
+      const baseMsg = '⛔ ' + (msg || 'Nama Staff tidak sah atau akses dibatalkan.');
+      if (hasPending) {
+        setStaffModalStatus(
+          baseMsg + ' Data tertunda (' + buildPendingSummaryText(state) + ') disimpan selamat di peranti ini — log masuk semula untuk menyemak & menyegerakkan.',
+          'err'
+        );
+      } else {
+        setStaffModalStatus(baseMsg, 'err');
+      }
     }
 
     async function verifyAndSaveStaff(ev) {
@@ -1948,43 +2134,64 @@
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'verify', staffName: rawName, staffPin: rawPin })
-        });
+        }, FETCH_TIMEOUT_MS);
         const data = await res.json();
         if (!data || !data.ok || !data.verified) {
           triggerFeedback('error');
-          setStaffModalStatus('⛔ ' + ((data && data.error) ? data.error : 'Nama Staff tidak berdaftar.'), 'err');
+          setStaffModalStatus('⛔ ' + ((data && data.error) ? data.error : 'Nama Staff atau PIN tidak sah.'), 'err');
           return;
         }
+        mergePendingBackupIntoState(state);
         state.staffName = String(data.staffName || rawName).trim().toUpperCase();
         state.staffPin = rawPin;
         state.staffVerified = true;
         document.getElementById('staffPinInput').value = '';
+
+        const hadPending = hasPendingWork(state);
+        if (hadPending && (state.offlineQueue.length > 0 || state.failedQueue.length > 0)) {
+          state.pendingNeedsReview = true;
+        }
         saveState();
         triggerFeedback('tick');
         updateStaffHeaderUI();
         closeStaffModal();
         showToast('✓ Selamat datang, ' + state.staffName);
-        await pullLiveData({ silent: false });
+
+        // Tarik data terkini dahulu; elak auto-drain giliran lama sebelum pengguna menyemak
+        await pullLiveData({ silent: false, skipQueueDrain: hadPending });
+        if (hadPending && isStaffAuthorized()) {
+          showPendingRecoveryNotice();
+          showToast('📌 Data tertunda dipulihkan (' + buildPendingSummaryText(state) + ')');
+          if (state.offlineQueue.length === 0 && state.failedQueue.length === 0) {
+            state.pendingNeedsReview = false;
+            saveState();
+          }
+          updateHeaderStats();
+          renderSettingsTab();
+        }
       } catch (err) {
         console.error(err);
         triggerFeedback('error');
         setStaffModalStatus('Gagal menghubungi pelayan. Semak internet anda.', 'err');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✓ Sahkan Nama Staff';
+        btn.textContent = '✓ Sahkan Staff & PIN';
       }
     }
 
     function logoutStaff() {
-      if (!confirm('Log keluar Staff ' + state.staffName + ' daripada peranti ini?')) return;
-      handleUnauthorized('Anda telah log keluar. Masukkan nama Staff untuk masuk semula.');
+      const pendingNote = hasPendingWork(state)
+        ? '\n\nℹ️ Data tertunda (' + buildPendingSummaryText(state) + ') akan disimpan selamat di peranti ini dan tidak dipadam.'
+        : '';
+      if (!confirm('Log keluar Staff ' + state.staffName + ' daripada peranti ini?' + pendingNote)) return;
+      handleUnauthorized('Anda telah log keluar. Masukkan nama Staff dan PIN untuk masuk semula.');
     }
 
     function requireStaff() {
       if (isStaffAuthorized()) return true;
       triggerFeedback('error');
       openStaffModal(true);
-      setStaffModalStatus('Sila sahkan nama Staff dahulu.', 'err');
+      setStaffModalStatus('Sila sahkan nama Staff dan PIN dahulu.', 'err');
       return false;
     }
 
@@ -2022,12 +2229,17 @@
       if (Array.isArray(data.recentLogs)) state.recentLogs = data.recentLogs;
       if (Array.isArray(data.articleSummary)) state.articleSummary = data.articleSummary;
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
+      resetExtraLogsCache();
       state.lastSyncText = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
       saveState();
       hideErrorBanner();
       const dw = (state.stats && Array.isArray(state.stats.dataWarnings)) ? state.stats.dataWarnings.length : 0;
-      if (dw > 0) showErrorBanner(dw + ' amaran data dikesan dalam Stok_Masuk_PVD. Semak di Tetapan > Kesihatan.');
-      setSyncStatus('synced');
+      if (state.pendingNeedsReview && hasPendingWork(state)) {
+        showPendingRecoveryNotice();
+      } else if (dw > 0) {
+        showErrorBanner(dw + ' amaran data dikesan dalam Stok_Masuk_PVD. Semak di Tetapan > Kesihatan.');
+      }
+      setSyncStatus(state.offlineQueue.length > 0 ? 'error' : 'synced');
       renderAll();
     }
 
@@ -2048,16 +2260,25 @@
       return '✓ Berjaya tolak stok: ' + fallbackLabel;
     }
 
-    async function postActionToServer(payload) {
+    async function postActionToServer(payload, timeoutOverrideMs) {
+      if (!isStaffAuthorized()) {
+        const authErr = new Error('Sesi belum disahkan. Sila log masuk semula.');
+        authErr.unauthorized = true;
+        throw authErr;
+      }
       const url = (state.sheetUrl || '').trim();
       if (!url) throw new Error('URL Google Sheet belum ditetapkan.');
+      const actionName = String((payload && payload.action) || 'addOutgoing').trim();
+      const isReadAction = (actionName === 'pull' || actionName === 'getLogs' || actionName === 'verify');
+      const timeoutMs = timeoutOverrideMs || (isReadAction ? FETCH_TIMEOUT_MS : WRITE_FETCH_TIMEOUT_MS);
+
       const bodyObj = Object.assign({ staffName: state.staffName || '', staffPin: state.staffPin || '' }, payload || {});
       const res = await fetchWithTimeout(url, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(bodyObj)
-      }, FETCH_TIMEOUT_MS);
+      }, timeoutMs);
 
       const text = await res.text();
       let data = null;
@@ -2086,12 +2307,13 @@
     async function pullLiveData(opts) {
       const isSilent = !!(opts && opts.silent);
       const syncTab = !!(opts && opts.syncTab);
+      const skipQueueDrain = !!(opts && opts.skipQueueDrain);
       if (!isStaffAuthorized()) {
         if (!isSilent) openStaffModal(true);
         return;
       }
 
-      if (state.offlineQueue.length > 0 && navigator.onLine !== false) {
+      if (!skipQueueDrain && !state.pendingNeedsReview && state.offlineQueue.length > 0 && navigator.onLine !== false) {
         await drainOfflineQueue();
         if (!isStaffAuthorized()) return;
       }
@@ -2112,7 +2334,7 @@
             staffName: state.staffName,
             staffPin: state.staffPin
           })
-        });
+        }, syncTab ? WRITE_FETCH_TIMEOUT_MS : FETCH_TIMEOUT_MS);
         const data = await res.json();
         if (data && data.unauthorized) {
           handleUnauthorized(data.error);
@@ -2121,9 +2343,13 @@
         if (!data || !data.ok) throw new Error((data && data.error) ? data.error : 'Respons tidak sah');
         applyServerSnapshot(data);
         if (!isSilent) {
-          showToast(syncTab
-            ? ('✓ Baki Live & Sheet dikemas kini (' + state.activeLots.length + ' lot aktif)')
-            : ('✓ Baki Live dikemas kini (' + state.activeLots.length + ' lot aktif)'));
+          if (syncTab && data.tabSyncSkipped) {
+            showToast('✓ Baki Live segar ditarik (tab Sheet sedang sibuk dikemas kini transaksi lain)');
+          } else {
+            showToast(syncTab
+              ? ('✓ Baki Live & Sheet dikemas kini (' + state.activeLots.length + ' lot aktif)')
+              : ('✓ Baki Live dikemas kini (' + state.activeLots.length + ' lot aktif)'));
+          }
         }
       } catch (err) {
         console.error('pullLiveData error:', err);
@@ -2134,8 +2360,13 @@
       }
     }
 
-    async function drainOfflineQueue() {
+    async function drainOfflineQueue(opts) {
+      const force = !!(opts && opts.force);
       if (isQueueRunning || !isStaffAuthorized() || !state.offlineQueue.length) return true;
+      if (state.pendingNeedsReview && !force) {
+        setSyncStatus('error');
+        return false;
+      }
       if (navigator.onLine === false) {
         setSyncStatus('error', 'Offline');
         return false;
@@ -2190,15 +2421,20 @@
       } finally {
         isQueueRunning = false;
         renderSettingsTab();
+        if (currentTab === 'out') renderOutgoingTab();
       }
       return allOk;
     }
 
     window.addEventListener('online', function() {
-      if (isStaffAuthorized() && state.offlineQueue.length > 0) {
-        showToast('🌐 Internet pulih — menghantar transaksi tertunda...');
-        drainOfflineQueue();
+      if (!isStaffAuthorized() || state.offlineQueue.length === 0) return;
+      if (state.pendingNeedsReview) {
+        setSyncStatus('error');
+        showPendingRecoveryNotice();
+        return;
       }
+      showToast('🌐 Internet pulih — menghantar transaksi tertunda...');
+      drainOfflineQueue();
     });
 
     // ==========================================
@@ -2540,6 +2776,7 @@
         const isSpecial = !!lot.isSpecial;
         const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
         const pInfo = calcPalletInfo(lot.balance);
+        const queuedQty = getQueuedQtyForLot(lot.lotNo);
 
         let incClass = 'pill-aktif';
         if (lot.statusIncoming === 'ARKIB') incClass = 'pill-arkib';
@@ -2557,6 +2794,10 @@
 
         const palletRemarkHtml = pInfo.remarkText
           ? '<div class="pallet-remark-bar">' + escapeHtml(pInfo.remarkText) + '</div>'
+          : '';
+
+        const queuedRemarkHtml = queuedQty > 0
+          ? '<div class="pallet-remark-bar">⏳ Giliran offline tertunda: -' + formatNum(queuedQty) + ' roll (Baki FIFO lokal: ' + formatNum(Math.max(0, lot.balance - queuedQty)) + ' roll)</div>'
           : '';
 
         card.innerHTML =
@@ -2582,6 +2823,7 @@
           '</div>' +
           specialNoteHtml +
           palletRemarkHtml +
+          queuedRemarkHtml +
           '<div class="lot-bar-wrap"><div class="lot-bar-fill" style="width:' + pct + '%;"></div></div>' +
           '<div class="lot-footer-row">' +
             '<div class="lot-io-stats">Masuk: <b class="mono">' + formatNum(lot.totalIn) + '</b> • Keluar: <b class="mono" style="color:var(--danger);">' + formatNum(lot.totalOut) + '</b></div>' +
@@ -2721,11 +2963,26 @@
       }
     }
 
-    function openHistoryForLot(lotNo) {
+    async function openHistoryForLot(lotNo) {
       switchTab('history');
       switchHistorySubTab('logs');
+      document.getElementById('filterLogsJenisSelect').value = 'all';
       document.getElementById('searchLogsInput').value = lotNo;
       renderLogsList();
+
+      const lot = state.activeLots.find(function(l) { return l.lotNo === lotNo; });
+      const expectedTx = lot ? (parseInt(lot.txCount, 10) || 0) : 0;
+      const localCount = getCombinedActiveLogs().filter(function(r) { return r.lotNo === lotNo; }).length;
+      const needsServerFetch = (
+        (expectedTx > localCount) ||
+        (state.stats && state.stats.logsTruncated && !extraLogsLoadedAll && !extraLogsFetchedLots[lotNo])
+      );
+
+      if (needsServerFetch && navigator.onLine !== false && isStaffAuthorized()) {
+        await fetchLogsFromServer({ lotNo: lotNo }, 'Memuat sejarah penuh Lot ' + lotNo + '...');
+        extraLogsFetchedLots[lotNo] = true;
+        renderLogsList();
+      }
     }
 
     // ==========================================
@@ -2776,18 +3033,38 @@
         .reduce(function(acc, d) { return acc + (parseInt(d.qtyOut, 10) || 0); }, 0);
     }
 
+    function getQueuedQtyForLot(lotNo) {
+      const target = String(lotNo || '').trim().toUpperCase().replace(/-A7$/i, '');
+      if (!target) return 0;
+      let total = 0;
+      (state.offlineQueue || []).forEach(function(job) {
+        const p = job && job.payload;
+        if (!p || (p.action && p.action !== 'addOutgoing')) return;
+        const items = Array.isArray(p.items) ? p.items : [p];
+        items.forEach(function(it) {
+          if (!it) return;
+          const ln = String(it.lotNo || '').trim().toUpperCase().replace(/-A7$/i, '');
+          if (ln === target) {
+            total += (parseInt(it.qtyOut, 10) || 0);
+          }
+        });
+      });
+      return total;
+    }
+
     function getRemainingAvailableForLot(lotNo) {
       const lot = state.activeLots.find(function(l) { return l.lotNo === lotNo; });
       if (!lot) return 0;
-      return Math.max(0, lot.balance - getDraftQtyForLot(lotNo));
+      return Math.max(0, lot.balance - getDraftQtyForLot(lotNo) - getQueuedQtyForLot(lotNo));
     }
 
-    // ----- AUTO-FIFO ENGINE (LOT MENAIK + LANGKAU SPECIAL/HOLD) -----
+    // ----- AUTO-FIFO ENGINE (LOT MENAIK + LANGKAU SPECIAL/HOLD + TOLAK GILIRAN LOKAL) -----
     function getFifoSpecGroups() {
       const map = {};
       state.activeLots.forEach(function(l) {
         const rem = getRemainingAvailableForLot(l.lotNo);
-        if (rem <= 0) return;
+        const queued = getQueuedQtyForLot(l.lotNo);
+        if (rem <= 0 && queued <= 0) return;
         const key = l.article + '|' + l.itemMaster;
         if (!map[key]) {
           map[key] = {
@@ -2799,9 +3076,12 @@
             fifoLots: [],
             specialLots: [],
             fifoAvailableTotal: 0,
-            specialAvailableTotal: 0
+            specialAvailableTotal: 0,
+            queuedTotal: 0
           };
         }
+        map[key].queuedTotal += queued;
+        if (rem <= 0) return;
         const entry = Object.assign({}, l, { remAvailable: rem });
         if (l.isSpecial) {
           map[key].specialLots.push(entry);
@@ -2812,7 +3092,9 @@
         }
       });
 
-      const list = Object.values(map);
+      const list = Object.values(map).filter(function(g) {
+        return g.fifoAvailableTotal > 0 || g.specialAvailableTotal > 0;
+      });
       list.forEach(function(g) {
         g.fifoLots.sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); });
         g.specialLots.sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); });
@@ -2874,7 +3156,7 @@
       if (!g) return;
       const maxAvail = getEffectiveFifoAvailableTotal(g);
       const inp = document.getElementById('fifoQtyInput');
-      const cur = parseInt(inp.value, 10) || 0;
+      const cur = parseStrictPositiveInt(inp.value) || 0;
       const next = maxAvail > 0 ? Math.min(maxAvail, cur + delta) : (cur + delta);
       inp.value = next > 0 ? next : '';
       triggerFeedback('tick');
@@ -2938,18 +3220,29 @@
           '<div class="mono" style="font-size:17px; font-weight:900;">' + formatNum(effectiveAvail) + ' roll</div>' +
           '<div class="mono" style="font-size:10px; font-weight:800; color:var(--blue);">' + pAvail.compactHtml + '</div>' +
           (group.specialAvailableTotal > 0 ? '<div style="font-size:10px; color:var(--purple);">🔒 Hold: ' + formatNum(group.specialAvailableTotal) + '</div>' : '') +
+          (group.queuedTotal > 0 ? '<div style="font-size:10px; color:var(--amber-text);">⏳ Offline: -' + formatNum(group.queuedTotal) + '</div>' : '') +
         '</div>';
 
-      const reqQty = parseInt(document.getElementById('fifoQtyInput').value, 10);
+      const rawQtyVal = String(document.getElementById('fifoQtyInput').value || '').trim();
+      const reqQty = parseStrictPositiveInt(rawQtyVal);
       const hasSpecialOrSkipped = group.specialLots.length > 0 || fifoTempSkippedLots.length > 0;
 
-      if (isNaN(reqQty) || reqQty <= 0) {
+      if (!rawQtyVal) {
         if (hasSpecialOrSkipped) {
           planBox.classList.remove('hidden');
           planBox.innerHTML = buildSkippedInfoHtml(group);
         } else {
           planBox.classList.add('hidden');
         }
+        btnSubmit.textContent = '⚡ Sahkan & Tolak FIFO';
+        btnSubmit.disabled = true;
+        btnDraft.disabled = true;
+        return;
+      }
+
+      if (isNaN(reqQty)) {
+        planBox.classList.remove('hidden');
+        planBox.innerHTML = '<div class="fifo-warn">⚠️ Masukkan nombor bulat positif sahaja (tanpa perpuluhan).</div>' + buildSkippedInfoHtml(group);
         btnSubmit.textContent = '⚡ Sahkan & Tolak FIFO';
         btnSubmit.disabled = true;
         btnDraft.disabled = true;
@@ -3000,7 +3293,7 @@
               '</div>' +
               '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
                 '<span class="mono" style="font-size:15px; font-weight:900; color:var(--danger);">-' + formatNum(al.qtyOut) + '</span>' +
-                '<button type="button" class="btn-secondary" style="width:auto; padding:4px 7px; font-size:10.5px;" onclick="skipFifoLotTemporarily(\'' + escapeHtml(al.lotNo) + '\')" title="Langkau lot ini untuk DO ini">Langkau</button>' +
+                '<button type="button" class="btn-secondary" style="width:auto; padding:4px 7px; font-size:10.5px;" data-skip-lot="' + escapeHtml(al.lotNo) + '" title="Langkau lot ini untuk DO ini">Langkau</button>' +
               '</div>' +
             '</div>';
         });
@@ -3016,6 +3309,12 @@
 
       html += buildSkippedInfoHtml(group);
       planBox.innerHTML = html;
+
+      planBox.querySelectorAll('[data-skip-lot]').forEach(function(btn) {
+        btn.onclick = function() {
+          skipFifoLotTemporarily(btn.getAttribute('data-skip-lot'));
+        };
+      });
 
       if (isComplete) {
         currentFifoPlan = {
@@ -3156,7 +3455,8 @@
         return;
       }
       const inDraft = getDraftQtyForLot(lotNo);
-      const rem = Math.max(0, lot.balance - inDraft);
+      const inQueue = getQueuedQtyForLot(lotNo);
+      const rem = Math.max(0, lot.balance - inDraft - inQueue);
       const pRem = calcPalletInfo(rem);
       box.classList.remove('hidden');
       box.innerHTML =
@@ -3173,6 +3473,7 @@
           '<div class="mono" style="font-size:17px; font-weight:900;">' + formatNum(rem) + ' roll</div>' +
           '<div class="mono" style="font-size:10px; font-weight:800; color:var(--blue);">' + pRem.compactHtml + '</div>' +
           (inDraft > 0 ? '<div style="font-size:10px;">(Draf: ' + inDraft + ')</div>' : '') +
+          (inQueue > 0 ? '<div style="font-size:10px; color:var(--amber-text);">(Tertunda: -' + inQueue + ')</div>' : '') +
         '</div>';
     }
 
@@ -3181,7 +3482,7 @@
       if (!lotNo) return;
       const rem = getRemainingAvailableForLot(lotNo);
       const inp = document.getElementById('outQtyInput');
-      const cur = parseInt(inp.value, 10) || 0;
+      const cur = parseStrictPositiveInt(inp.value) || 0;
       const next = Math.min(rem, cur + delta);
       inp.value = next > 0 ? next : '';
       triggerFeedback('tick');
@@ -3201,7 +3502,7 @@
       const truckNo = document.getElementById('outTruckInput').value.trim().toUpperCase();
       const sealNo = document.getElementById('outSealInput').value.trim().toUpperCase();
       const lotNo = document.getElementById('outLotSelect').value;
-      const qtyOut = parseInt(document.getElementById('outQtyInput').value, 10);
+      const qtyOut = parseStrictPositiveInt(document.getElementById('outQtyInput').value);
       const note = document.getElementById('outNoteInput').value.trim();
 
       if (!lotNo) {
@@ -3211,7 +3512,7 @@
       }
       if (isNaN(qtyOut) || qtyOut <= 0) {
         triggerFeedback('error');
-        showToast('Masukkan kuantiti roll yang sah (> 0)');
+        showToast('Masukkan nombor bulat kuantiti roll yang sah (> 0)');
         return null;
       }
       const rem = getRemainingAvailableForLot(lotNo);
@@ -3317,12 +3618,19 @@
           saveState();
           setSyncStatus('error');
           if (wasOffline) {
-            showToast('📡 Offline — disimpan dalam giliran untuk dihantar automatik');
+            showToast('📡 Offline — disimpan dalam giliran (baki FIFO lokal telah dilaraskan)');
           } else {
             showToast('⏳ Tiada jawapan jelas daripada pelayan. Transaksi mungkin sudah direkod — akan disahkan semula automatik (tiada pendua).');
-            setTimeout(function() { drainOfflineQueue(); }, 5000);
+            clearTimeout(queueRetryTimer);
+            queueRetryTimer = setTimeout(function() {
+              queueRetryTimer = null;
+              if (isStaffAuthorized() && !state.pendingNeedsReview) {
+                drainOfflineQueue();
+              }
+            }, 5000);
           }
           renderSettingsTab();
+          updateHeaderStats();
           return true;
         }
         triggerFeedback('error');
@@ -3408,8 +3716,11 @@
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
             '<span class="mono" style="font-weight:900; color:var(--danger); font-size:15px;">-' + formatNum(d.qtyOut) + '</span>' +
-            '<button type="button" style="background:transparent; color:var(--danger); padding:4px;" onclick="removeDraftItem(\'' + escapeHtml(d.txId) + '\')">✕</button>' +
+            '<button type="button" style="background:transparent; color:var(--danger); padding:4px;" data-remove-draft="' + escapeHtml(d.txId) + '">✕</button>' +
           '</div>';
+        row.querySelector('[data-remove-draft]').onclick = function() {
+          removeDraftItem(d.txId);
+        };
         list.appendChild(row);
       });
     }
@@ -3417,6 +3728,73 @@
     // ==========================================
     // TAB 3: SEJARAH, LOT SELESAI & TETAPAN
     // ==========================================
+    function getCombinedActiveLogs() {
+      if (!extraFetchedLogs.length) return state.recentLogs;
+      const map = new Map();
+      state.recentLogs.forEach(function(r) {
+        if (r && r.txId) map.set(r.txId, r);
+      });
+      extraFetchedLogs.forEach(function(r) {
+        if (r && r.txId && !map.has(r.txId)) map.set(r.txId, r);
+      });
+      return Array.from(map.values());
+    }
+
+    function findActiveLogByTxId(txId) {
+      const target = String(txId || '').trim();
+      if (!target) return null;
+      return getCombinedActiveLogs().find(function(r) { return r.txId === target; }) || null;
+    }
+
+    function mergeExtraLogs(logsArr) {
+      if (!Array.isArray(logsArr) || !logsArr.length) return;
+      const seen = new Set(extraFetchedLogs.map(function(r) { return r && r.txId ? r.txId : ''; }));
+      logsArr.forEach(function(r) {
+        if (r && r.txId && !seen.has(r.txId)) {
+          seen.add(r.txId);
+          extraFetchedLogs.push(r);
+        }
+      });
+    }
+
+    async function fetchLogsFromServer(params, statusToast) {
+      if (!isStaffAuthorized() || isFetchingExtraLogs) return null;
+      isFetchingExtraLogs = true;
+      if (statusToast) showToast(statusToast);
+      try {
+        const data = await postActionToServer(Object.assign({ action: 'getLogs' }, params || {}), FETCH_TIMEOUT_MS);
+        if (data && Array.isArray(data.logs)) {
+          mergeExtraLogs(data.logs);
+          if (params && params.all && !params.lotNo && !params.jenis && !params.query) {
+            extraLogsLoadedAll = true;
+          }
+        }
+        return data;
+      } catch (err) {
+        console.error('fetchLogsFromServer error:', err);
+        return null;
+      } finally {
+        isFetchingExtraLogs = false;
+      }
+    }
+
+    async function loadAllActiveLogsNow() {
+      if (!requireStaff()) return;
+      if (navigator.onLine === false) {
+        showToast('Peranti sedang offline — tidak dapat menarik log tambahan');
+        return;
+      }
+      const data = await fetchLogsFromServer({ all: true }, '⏳ Memuat semua log pengeluaran aktif...');
+      if (data && data.ok) {
+        extraLogsLoadedAll = true;
+        triggerFeedback('tick');
+        renderLogsList();
+        showToast('✓ Semua ' + formatNum(data.totalActiveLogs || getCombinedActiveLogs().length) + ' log aktif dimuatkan');
+      } else {
+        showToast('Gagal memuat log penuh — semak sambungan atau versi Code.gs');
+      }
+    }
+
     function renderHistoryTab() {
       if (currentHistSubTab === 'logs') renderLogsList();
       if (currentHistSubTab === 'closed') renderClosedLotsList();
@@ -3431,7 +3809,7 @@
     function getFilteredLogs() {
       const q = (document.getElementById('searchLogsInput').value || '').trim().toUpperCase();
       const jenisFilter = document.getElementById('filterLogsJenisSelect').value;
-      return state.recentLogs.filter(function(r) {
+      return getCombinedActiveLogs().filter(function(r) {
         if (jenisFilter !== 'all' && r.jenis !== jenisFilter) return false;
         if (q) {
           const hay = (r.dateDisplay + ' ' + r.doNo + ' ' + r.lotNo + ' ' + r.article + ' ' + r.itemMaster + ' ' + r.staff + ' ' + r.note + ' ' + (r.truckNo || '') + ' ' + (r.sealNo || '')).toUpperCase();
@@ -3446,7 +3824,10 @@
       document.getElementById('clearLogsSearchBtn').classList.toggle('hidden', !q);
       const filtered = getFilteredLogs();
       const totalRolls = filtered.reduce(function(a, b) { return a + (parseInt(b.qtyOut, 10) || 0); }, 0);
-      document.getElementById('logsSummaryCount').textContent = filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll';
+      const isTruncated = !!(state.stats && state.stats.logsTruncated && !extraLogsLoadedAll);
+      const totalServerLogs = (state.stats && state.stats.activeOutRows) ? state.stats.activeOutRows : filtered.length;
+      const truncHint = isTruncated ? (' • Paparan terkini (' + formatNum(totalServerLogs) + ' jumlah aktif)') : '';
+      document.getElementById('logsSummaryCount').textContent = filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll' + truncHint;
 
       const logsSig = [q, document.getElementById('filterLogsJenisSelect').value].join('|');
       if (logsSig !== logsFilterSig) {
@@ -3457,7 +3838,25 @@
       const container = document.getElementById('logsListContainer');
       container.innerHTML = '';
       if (!filtered.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:12px;">Tiada rekod pengeluaran aktif.</div>';
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'card';
+        emptyCard.style.cssText = 'text-align:center; color:var(--text-muted); font-size:12px;';
+        emptyCard.textContent = isTruncated
+          ? 'Tiada rekod sepadan dalam 200 log terkini. Klik butang di bawah untuk memuat semua log aktif.'
+          : 'Tiada rekod pengeluaran aktif.';
+        container.appendChild(emptyCard);
+        if (isTruncated) {
+          const loadAllWrap = document.createElement('div');
+          loadAllWrap.style.cssText = 'text-align:center; padding:4px 0;';
+          const loadAllBtn = document.createElement('button');
+          loadAllBtn.type = 'button';
+          loadAllBtn.className = 'btn-sm-primary';
+          loadAllBtn.style.cssText = 'width:100%; padding:10px; font-weight:800;';
+          loadAllBtn.textContent = '☁️ Muat Semua Log Aktif (' + formatNum(totalServerLogs) + ' rekod)';
+          loadAllBtn.onclick = loadAllActiveLogsNow;
+          loadAllWrap.appendChild(loadAllBtn);
+          container.appendChild(loadAllWrap);
+        }
         return;
       }
 
@@ -3507,11 +3906,46 @@
           renderLogsList();
         }));
       }
+      if (isTruncated) {
+        const loadAllWrap = document.createElement('div');
+        loadAllWrap.style.cssText = 'text-align:center; padding:8px 0 4px;';
+        const loadAllBtn = document.createElement('button');
+        loadAllBtn.type = 'button';
+        loadAllBtn.className = 'btn-sm-primary';
+        loadAllBtn.style.cssText = 'width:100%; padding:10px; font-weight:800;';
+        loadAllBtn.textContent = '☁️ Muat Semua Log Aktif (' + formatNum(totalServerLogs) + ' rekod)';
+        loadAllBtn.onclick = loadAllActiveLogsNow;
+        loadAllWrap.appendChild(loadAllBtn);
+        frag.appendChild(loadAllWrap);
+      }
       container.appendChild(frag);
     }
 
     async function copyLogsTSV() {
-      const rows = getFilteredLogs();
+      const q = (document.getElementById('searchLogsInput').value || '').trim();
+      const jenisFilter = document.getElementById('filterLogsJenisSelect').value;
+      const isTruncated = !!(state.stats && state.stats.logsTruncated && !extraLogsLoadedAll);
+      let rows = getFilteredLogs();
+      let copiedPartialWarning = false;
+
+      if (isTruncated && navigator.onLine !== false && isStaffAuthorized()) {
+        const data = await fetchLogsFromServer(
+          {
+            all: true,
+            jenis: jenisFilter === 'all' ? '' : jenisFilter,
+            query: q
+          },
+          '⏳ Menarik rekod penuh untuk eksport TSV...'
+        );
+        if (data && Array.isArray(data.logs)) {
+          rows = data.logs;
+        } else {
+          copiedPartialWarning = true;
+        }
+      } else if (isTruncated) {
+        copiedPartialWarning = true;
+      }
+
       if (!rows.length) {
         showToast('Tiada rekod untuk disalin');
         return;
@@ -3532,12 +3966,16 @@
         document.body.removeChild(ta);
       }
       triggerFeedback('tick');
-      showToast('✓ ' + rows.length + ' baris rekod keluar disalin (TSV)');
+      if (copiedPartialWarning) {
+        showToast('⚠️ ' + rows.length + ' baris lokal disalin (terhad 200 terkini kerana offline/pelayan tidak dicapai)');
+      } else {
+        showToast('✓ ' + rows.length + ' baris rekod keluar penuh disalin (TSV)');
+      }
     }
 
     function openEditTxModal(txId) {
       if (!requireStaff()) return;
-      const tx = state.recentLogs.find(function(r) { return r.txId === txId; });
+      const tx = findActiveLogByTxId(txId);
       if (!tx) return;
       editingTxId = txId;
       document.getElementById('editTxLotBanner').innerHTML =
@@ -3561,10 +3999,10 @@
     async function saveEditTxModal(ev) {
       if (ev) ev.preventDefault();
       if (!requireStaff() || !editingTxId) return;
-      const qtyOut = parseInt(document.getElementById('editTxQtyInput').value, 10);
+      const qtyOut = parseStrictPositiveInt(document.getElementById('editTxQtyInput').value);
       if (isNaN(qtyOut) || qtyOut <= 0) {
         triggerFeedback('error');
-        showToast('Kuantiti mesti > 0');
+        showToast('Kuantiti mesti nombor bulat > 0');
         return;
       }
       const btn = document.getElementById('btnSaveEditTx');
@@ -3597,7 +4035,7 @@
 
     async function deleteTxNow(txId) {
       if (!requireStaff()) return;
-      const tx = state.recentLogs.find(function(r) { return r.txId === txId; });
+      const tx = findActiveLogByTxId(txId);
       if (!tx) return;
       if (!confirm('Padam rekod keluar ' + tx.lotNo + ' (-' + tx.qtyOut + ' roll)? Baki Live lot akan dipulihkan semula.')) return;
       setSyncStatus('syncing', 'Memadam...');
@@ -3771,14 +4209,16 @@
     }
 
     function retryFailedJob(jobId) {
+      if (!requireStaff()) return;
       const idx = state.failedQueue.findIndex(function(j) { return j.id === jobId; });
       if (idx === -1) return;
       const job = state.failedQueue.splice(idx, 1)[0];
       // txId dikekalkan, jadi pelayan tidak akan merekod pendua jika ia pernah diterima
       state.offlineQueue.push({ id: job.id, label: job.label, payload: job.payload });
+      state.pendingNeedsReview = false;
       saveState();
       renderSettingsTab();
-      drainOfflineQueue();
+      drainOfflineQueue({ force: true });
     }
 
     function discardFailedJob(jobId) {
@@ -3796,7 +4236,11 @@
     }
 
     async function retryOfflineQueueNow() {
-      const ok = await drainOfflineQueue();
+      if (!requireStaff()) return;
+      state.pendingNeedsReview = false;
+      saveState();
+      const ok = await drainOfflineQueue({ force: true });
+      if (ok && !hasPendingWork(state)) hideErrorBanner();
       showToast(ok ? '✓ Semua transaksi tertunda berjaya dihantar' : 'Sebahagian transaksi masih gagal dihantar');
     }
 
@@ -3804,9 +4248,13 @@
       if (!confirm('Padam semua transaksi dalam giliran offline?')) return;
       state.offlineQueue = [];
       state.failedQueue = [];
+      state.pendingNeedsReview = false;
+      if (!hasPendingWork(state)) state.pendingPrevStaff = '';
       saveState();
       setSyncStatus('synced');
+      if (!hasPendingWork(state)) hideErrorBanner();
       renderSettingsTab();
+      if (currentTab === 'out') renderOutgoingTab();
       showToast('Giliran offline dikosongkan');
     }
 
@@ -3818,7 +4266,7 @@
         exportedBy: state.staffName,
         stats: state.stats,
         activeLots: state.activeLots,
-        recentLogs: state.recentLogs,
+        recentLogs: getCombinedActiveLogs(),
         closedLots: state.closedLots
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -3840,6 +4288,7 @@
       state.recentLogs = [];
       state.articleSummary = [];
       state.draftCart = [];
+      resetExtraLogsCache();
       fifoTempSkippedLots = [];
       selectedArticleFilter = 'ALL';
       selectedItemMasterFilter = 'ALL';
@@ -3862,6 +4311,9 @@
       if (!isStaffAuthorized()) {
         openStaffModal(true);
       } else {
+        if (state.pendingNeedsReview && hasPendingWork(state)) {
+          showPendingRecoveryNotice();
+        }
         setTimeout(function() {
           pullLiveData({ silent: true });
         }, 300);
