@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PVD Live Stock">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PVD Live Stock V1.7</title>
+  <title>PVD Live Stock V2.2</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -349,9 +349,6 @@
       gap: 8px;
       text-align: center;
     }
-    .kpi-grid.two {
-      grid-template-columns: repeat(2, 1fr);
-    }
     .kpi-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -361,10 +358,6 @@
     .kpi-box.primary {
       background: var(--primary-soft);
       border-color: var(--primary-border);
-    }
-    .kpi-box.blue {
-      background: var(--blue-soft);
-      border-color: var(--blue-border);
     }
     .kpi-box.danger {
       background: var(--danger-soft);
@@ -378,7 +371,6 @@
       letter-spacing: 0.2px;
     }
     .kpi-box.primary .kpi-label { color: var(--primary); }
-    .kpi-box.blue .kpi-label { color: var(--blue); }
     .kpi-box.danger .kpi-label { color: var(--danger); }
     .kpi-val {
       font-size: 18px;
@@ -386,7 +378,6 @@
       margin-top: 3px;
     }
     .kpi-box.primary .kpi-val { color: var(--primary); }
-    .kpi-box.blue .kpi-val { color: var(--blue); }
     .kpi-box.danger .kpi-val { color: var(--danger); }
     .kpi-sub {
       font-size: 10px;
@@ -401,7 +392,6 @@
       color: var(--primary);
       margin-top: 2px;
     }
-    .kpi-box.blue .kpi-plt { color: var(--blue); }
     .plt-warn-txt {
       color: var(--amber-text);
       font-weight: 800;
@@ -455,7 +445,7 @@
       white-space: nowrap;
     }
 
-    /* ITEM MASTER SUB-PANEL */
+    /* ITEM MASTER SUB-PANEL (RINGKAS & KEMAS) */
     .im-sub-wrap {
       margin-top: 8px;
       padding-top: 9px;
@@ -734,7 +724,6 @@
       margin-bottom: 10px;
     }
     .seg-bar.three { grid-template-columns: repeat(3, 1fr); }
-    .seg-bar.four { grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .seg-btn {
       background: transparent;
       color: var(--text-muted);
@@ -742,11 +731,6 @@
       font-size: 11.5px;
       font-weight: 800;
       border-radius: 9px;
-      white-space: nowrap;
-    }
-    .seg-bar.four .seg-btn {
-      padding: 8px 3px;
-      font-size: 10.5px;
     }
     .seg-btn.active {
       background: var(--primary);
@@ -755,113 +739,6 @@
     }
     .seg-btn.active.amber { background: #d97706; color: #fff; }
     .seg-btn.active.blue { background: #0284c7; color: #fff; }
-
-    /* RINGKASAN BULANAN & YTD */
-    .sum-filter-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr 1.15fr;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .sum-source-note {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .sum-source-note.warn {
-      color: var(--amber-text);
-      background: var(--amber-soft);
-      border: 1px dashed rgba(245, 158, 11, 0.5);
-      border-radius: 8px;
-      padding: 6px 8px;
-    }
-    .sum-art-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .sum-art-head {
-      width: 100%;
-      background: var(--surface-alt);
-      color: var(--text);
-      border-radius: 0;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-    }
-    .sum-art-col {
-      text-align: right;
-      min-width: 68px;
-    }
-    .sum-col-lbl {
-      font-size: 9px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.2px;
-    }
-    .sum-col-val {
-      font-size: 14.5px;
-      font-weight: 900;
-      line-height: 1.15;
-      margin-top: 1px;
-    }
-    .sum-col-val.month { color: var(--danger); }
-    .sum-col-val.ytd { color: var(--blue); }
-    .sum-col-plt {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    .sum-lot-body {
-      border-top: 1px solid var(--border);
-      padding: 4px 12px 8px;
-    }
-    .sum-lot-hdr {
-      display: grid;
-      grid-template-columns: 1fr 72px 72px;
-      gap: 6px;
-      padding: 5px 0 4px;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      border-bottom: 1px dashed var(--border);
-    }
-    .sum-lot-row {
-      display: grid;
-      grid-template-columns: 1fr 72px 72px;
-      gap: 6px;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-    .sum-lot-row:last-child { border-bottom: none; padding-bottom: 2px; }
-    .sum-lot-num {
-      text-align: right;
-    }
-    .sum-lot-roll {
-      font-size: 13px;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-    .sum-lot-roll.zero {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
 
     /* FORM & QUICK QTY BUTTONS */
     .form-grid-2 {
@@ -1157,9 +1034,6 @@
 
     @media (max-width: 390px) {
       .form-grid-2 { grid-template-columns: 1fr; }
-      .sum-filter-grid { grid-template-columns: 1fr 1fr; }
-      .sum-filter-grid select:last-child { grid-column: span 2; }
-      .sum-lot-hdr, .sum-lot-row { grid-template-columns: 1fr 64px 64px; }
     }
   </style>
 </head>
@@ -1178,7 +1052,7 @@
     <div class="header-inner">
       <div class="header-top-row">
         <div class="brand">
-          <div class="logo-badge">V1.7</div>
+          <div class="logo-badge">V1.6</div>
           <div class="brand-text">
             <h1>PVD Live Stock</h1>
             <button type="button" id="headerStaffTag" class="staff-sub-tag unverified" onclick="openStaffModal(false)" title="Klik untuk tukar nama Staff">
@@ -1248,7 +1122,7 @@
       <div class="search-row">
         <div class="search-wrap">
           <span class="search-icon">🔍</span>
-          <input id="searchLiveInput" type="text" oninput="renderLiveTab()" placeholder="Cari No. Lot, Article, Item Master, Location..." />
+          <input id="searchLiveInput" type="text" oninput="debouncedRenderLive()" placeholder="Cari No. Lot, Article, Item Master, Location..." />
           <button type="button" id="clearLiveSearchBtn" class="clear-btn hidden" onclick="clearLiveSearch()">✕</button>
         </div>
         <select id="filterLiveSelect" onchange="renderLiveTab()" style="font-weight:700; flex-shrink:0;">
@@ -1404,12 +1278,11 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: SEJARAH, RINGKASAN & ARKIB ==================== -->
+    <!-- ==================== TAB 3: SEJARAH, LOT SELESAI & TETAPAN ==================== -->
     <section id="tab-history" class="hidden">
-      <div class="seg-bar four">
-        <button type="button" id="subtab-logs" class="seg-btn active" onclick="switchHistorySubTab('logs')">📜 Log</button>
-        <button type="button" id="subtab-summary" class="seg-btn" onclick="switchHistorySubTab('summary')">📊 Ringkasan</button>
-        <button type="button" id="subtab-closed" class="seg-btn" onclick="switchHistorySubTab('closed')">🗄️ Selesai</button>
+      <div class="seg-bar three">
+        <button type="button" id="subtab-logs" class="seg-btn active" onclick="switchHistorySubTab('logs')">📜 Log Keluar</button>
+        <button type="button" id="subtab-closed" class="seg-btn" onclick="switchHistorySubTab('closed')">🗄️ Lot Selesai</button>
         <button type="button" id="subtab-settings" class="seg-btn" onclick="switchHistorySubTab('settings')">⚙️ Tetapan</button>
       </div>
 
@@ -1419,7 +1292,7 @@
           <div class="search-row" style="margin-bottom:8px;">
             <div class="search-wrap">
               <span class="search-icon">🔍</span>
-              <input id="searchLogsInput" type="text" oninput="renderLogsList()" placeholder="Cari DO, Lot, Lori/Kontena, Seal, Staff..." />
+              <input id="searchLogsInput" type="text" oninput="debouncedRenderLogs()" placeholder="Cari DO, Lot, Lori/Kontena, Seal, Staff..." />
               <button type="button" id="clearLogsSearchBtn" class="clear-btn hidden" onclick="clearLogsSearch()">✕</button>
             </div>
             <select id="filterLogsJenisSelect" onchange="renderLogsList()" style="font-weight:700; flex-shrink:0;">
@@ -1436,75 +1309,7 @@
         <div id="logsListContainer"></div>
       </div>
 
-      <!-- SUB-TAB B: RINGKASAN BULANAN & YTD (ARTICLE & LOT) -->
-      <div id="hist-panel-summary" class="hidden">
-        <div class="card" style="padding:12px;">
-          <div class="sum-filter-grid">
-            <select id="summaryYearSelect" onchange="onSummaryYearChanged()" style="font-weight:800;"></select>
-            <select id="summaryMonthSelect" onchange="renderSummaryView()" style="font-weight:800;">
-              <option value="1">Januari</option>
-              <option value="2">Februari</option>
-              <option value="3">Mac</option>
-              <option value="4">April</option>
-              <option value="5">Mei</option>
-              <option value="6">Jun</option>
-              <option value="7">Julai</option>
-              <option value="8">Ogos</option>
-              <option value="9">September</option>
-              <option value="10">Oktober</option>
-              <option value="11">November</option>
-              <option value="12">Disember</option>
-            </select>
-            <select id="summaryJenisSelect" onchange="renderSummaryView()" style="font-weight:700;">
-              <option value="all">Semua Jenis</option>
-              <option value="KELUAR">DO Keluar</option>
-              <option value="PELARASAN">Pelarasan</option>
-            </select>
-          </div>
-
-          <div class="search-row" style="margin-bottom:0;">
-            <div class="search-wrap">
-              <span class="search-icon">🔍</span>
-              <input id="searchSummaryInput" type="text" oninput="renderSummaryView()" placeholder="Cari Article, Item Master, No. Lot..." />
-              <button type="button" id="clearSummarySearchBtn" class="clear-btn hidden" onclick="clearSummarySearch()">✕</button>
-            </div>
-            <button type="button" id="btnRefreshSummary" class="btn-sm-primary" onclick="fetchYearlySummary(true)" title="Tarik semula data Bulanan &amp; YTD termasuk Arkib">🔄 Muat</button>
-          </div>
-
-          <div id="summarySourceNote" class="sum-source-note"></div>
-        </div>
-
-        <div class="card" style="padding:12px;">
-          <div class="kpi-grid two">
-            <div class="kpi-box danger">
-              <div id="sumKpiMonthLabel" class="kpi-label">Keluar Bulanan</div>
-              <div id="sumKpiMonthVal" class="kpi-val mono">0</div>
-              <div id="sumKpiMonthPlt" class="kpi-sub mono" style="font-weight:800; color:var(--danger);">0 plt</div>
-              <div id="sumKpiMonthSub" class="kpi-sub">0 lot • 0 DO</div>
-            </div>
-            <div class="kpi-box blue">
-              <div id="sumKpiYtdLabel" class="kpi-label">Keluar YTD</div>
-              <div id="sumKpiYtdVal" class="kpi-val mono">0</div>
-              <div id="sumKpiYtdPlt" class="kpi-plt mono">0 plt</div>
-              <div id="sumKpiYtdSub" class="kpi-sub">0 lot • 0 DO</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="padding:10px 12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="summaryListCount" style="font-size:11.5px; font-weight:800; color:var(--text-muted);">0 Article • 0 Lot</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" id="btnToggleExpandSummary" class="btn-secondary" style="width:auto; padding:5px 9px; font-size:11px;" onclick="toggleAllSummaryArticles()">Tutup Lot</button>
-              <button type="button" class="btn-sm-primary" style="padding:5px 9px; font-size:11px;" onclick="copySummaryTSV()">📋 Salin (Excel)</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="summaryListContainer"></div>
-      </div>
-
-      <!-- SUB-TAB C: LOT SELESAI -->
+      <!-- SUB-TAB B: LOT SELESAI -->
       <div id="hist-panel-closed" class="hidden">
         <div class="card" style="padding:12px;">
           <div class="search-wrap">
@@ -1515,7 +1320,7 @@
         <div id="closedLotsContainer"></div>
       </div>
 
-      <!-- SUB-TAB D: TETAPAN & KESIHATAN DATA -->
+      <!-- SUB-TAB C: TETAPAN & KESIHATAN DATA -->
       <div id="hist-panel-settings" class="hidden">
         <div class="card">
           <h2 style="margin:0 0 4px; font-size:15px;">Sambungan Google Sheets (`PVD_Live_Stock`)</h2>
@@ -1550,6 +1355,16 @@
           <div id="queueControlRow" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
             <button type="button" class="btn-primary" style="padding:8px 10px; font-size:11.5px;" onclick="retryOfflineQueueNow()">☁️ Cuba Hantar Giliran</button>
             <button type="button" class="btn-secondary" style="padding:8px 10px; font-size:11.5px; color:var(--danger);" onclick="clearOfflineQueue()">Padam Giliran</button>
+          </div>
+
+          <div id="dataWarningsBox" class="hidden" style="margin-top:12px; padding:10px; border:1px solid var(--amber); background:var(--amber-soft); border-radius:12px;">
+            <div style="font-size:12px; font-weight:900; color:var(--amber-text); margin-bottom:6px;">⚠️ Amaran Data Stok_Masuk_PVD</div>
+            <div id="dataWarningsList" style="font-size:11.5px; line-height:1.45; color:var(--amber-text);"></div>
+          </div>
+
+          <div id="failedQueueBox" class="hidden" style="margin-top:12px; padding:10px; border:1px solid var(--danger-border); background:var(--danger-soft); border-radius:12px;">
+            <div style="font-size:12px; font-weight:900; color:var(--danger); margin-bottom:6px;">⛔ Transaksi Offline Ditolak Pelayan</div>
+            <div id="failedQueueList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
 
           <div style="padding-top:10px; margin-top:12px; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -1597,6 +1412,8 @@
           <label class="field-label">Nama Staff</label>
           <input id="staffNameInput" type="text" autocomplete="off" placeholder="Contoh: NAMA ANDA" style="width:100%; font-weight:800; text-transform:uppercase;" />
         </div>
+        <label style="display:block; font-size:12px; font-weight:800; margin:10px 0 4px;">PIN Staff</label>
+          <input id="staffPinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN anda" style="width:100%; font-size:16px; font-weight:800;" />
         <button type="submit" id="btnVerifyStaff" class="btn-primary">✓ Sahkan Nama Staff</button>
       </form>
       <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
@@ -1712,13 +1529,12 @@
   </div>
 
   <script>
-    const APP_VERSION = 'V1.7';
-    const STORAGE_KEY = 'pvd_live_stock_v1_7';
-    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_6', 'pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
+    const APP_VERSION = 'V2.2';
+    const STORAGE_KEY = 'pvd_live_stock_v1_6';
+    const LEGACY_STORAGE_KEYS = ['pvd_live_stock_v1_5', 'pvd_live_stock_v1_4', 'pvd_live_stock_v1_3', 'pvd_live_stock_v1_2', 'pvd_live_stock_v1_1', 'pvd_live_stock_v1_0'];
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxzeS1AGmLesUI2EAcVeTxb4EifNpc_62A3pu6aVIPaxVEu9CaIrqoPQyKkhLT-32pK3A/exec';
     const FETCH_TIMEOUT_MS = 25000;
     const ROLLS_PER_PALLET = 22;
-    const MONTH_SHORT_MY = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGS', 'SEP', 'OKT', 'NOV', 'DIS'];
 
     // ==========================================
     // UTILITI KESELAMATAN, PENGIRAAN PALLET & PARSER ITEM MASTER
@@ -1751,7 +1567,6 @@
           isPartial: false,
           isUnderOne: false,
           compactHtml: '0 plt',
-          plainText: '0 plt',
           cardLabel: '0 pallet',
           remarkText: ''
         };
@@ -1763,7 +1578,6 @@
           isPartial: false,
           isUnderOne: false,
           compactHtml: formatNum(pallets) + ' plt',
-          plainText: pallets + ' plt',
           cardLabel: formatNum(pallets) + ' pallet',
           remarkText: ''
         };
@@ -1775,7 +1589,6 @@
           isPartial: true,
           isUnderOne: true,
           compactHtml: '<span class="plt-warn-txt">&lt;1 plt (' + rem + 'r)</span>',
-          plainText: '<1 plt (' + rem + 'r)',
           cardLabel: '< 1 pallet',
           remarkText: '⚠️ Tak cukup 1 pallet (' + rem + '/22 roll • Loose)'
         };
@@ -1786,7 +1599,6 @@
         isPartial: true,
         isUnderOne: false,
         compactHtml: formatNum(pallets) + ' plt <span class="plt-warn-txt">+' + rem + 'r</span>',
-        plainText: pallets + ' plt +' + rem + 'r',
         cardLabel: formatNum(pallets) + ' plt +' + rem + 'r',
         remarkText: '⚠️ Tak cukup 1 pallet penuh: ' + formatNum(pallets) + ' pallet + ' + rem + ' roll (baki ' + rem + '/22 roll)'
       };
@@ -1906,6 +1718,7 @@
         darkMode: false,
         sheetUrl: DEFAULT_SHEET_URL,
         staffName: '',
+        staffPin: '',
         staffVerified: false,
         lastSyncText: '',
         activeLots: [],
@@ -1923,7 +1736,8 @@
           totalLiveBalance: 0
         },
         draftCart: [],
-        offlineQueue: []
+        offlineQueue: [],
+        failedQueue: []
       };
     }
 
@@ -1945,13 +1759,15 @@
         const merged = Object.assign(base, parsed || {});
         merged.sheetUrl = (merged.sheetUrl && String(merged.sheetUrl).trim()) ? String(merged.sheetUrl).trim() : DEFAULT_SHEET_URL;
         merged.staffName = String(merged.staffName || '').trim().toUpperCase();
-        merged.staffVerified = !!(merged.staffVerified && merged.staffName);
+        merged.staffPin = String(merged.staffPin || '').trim();
+        merged.staffVerified = !!(merged.staffVerified && merged.staffName && merged.staffPin);
         merged.activeLots = Array.isArray(merged.activeLots) ? merged.activeLots : [];
         merged.closedLots = Array.isArray(merged.closedLots) ? merged.closedLots : [];
         merged.recentLogs = Array.isArray(merged.recentLogs) ? merged.recentLogs : [];
         merged.articleSummary = Array.isArray(merged.articleSummary) ? merged.articleSummary : [];
         merged.draftCart = Array.isArray(merged.draftCart) ? merged.draftCart : [];
         merged.offlineQueue = Array.isArray(merged.offlineQueue) ? merged.offlineQueue : [];
+        merged.failedQueue = Array.isArray(merged.failedQueue) ? merged.failedQueue : [];
         return merged;
       } catch (e) {
         return createInitialState();
@@ -1972,13 +1788,6 @@
     let specialModalLotNo = null;
     let isQueueRunning = false;
     let toastTimer = null;
-
-    // Cache & UI state untuk sub-tab Ringkasan Bulanan & YTD
-    let summaryCacheByYear = {};
-    let summaryAvailableYears = [];
-    let summaryCollapsedArticles = {};
-    let summaryAllCollapsed = false;
-    let isSummaryLoading = false;
 
     function saveState() {
       try {
@@ -2070,6 +1879,8 @@
       if (logoutBtn) logoutBtn.classList.toggle('hidden', !isStaffAuthorized());
       if (titleEl) titleEl.textContent = isStaffAuthorized() ? '👤 Tetapan Staff & Tema' : '🔒 Pengesahan Staff';
       if (inputEl) inputEl.value = state.staffName || '';
+      const pinEl = document.getElementById('staffPinInput');
+      if (pinEl) pinEl.value = '';
 
       if (isStaffAuthorized()) {
         setStaffModalStatus('✓ Disahkan sebagai: ' + state.staffName, 'ok');
@@ -2090,17 +1901,17 @@
     function handleUnauthorized(msg) {
       state.staffVerified = false;
       state.staffName = '';
+      state.staffPin = '';
       state.activeLots = [];
       state.closedLots = [];
       state.recentLogs = [];
       state.articleSummary = [];
       state.draftCart = [];
       state.offlineQueue = [];
+      state.failedQueue = [];
       fifoTempSkippedLots = [];
       selectedArticleFilter = 'ALL';
       selectedItemMasterFilter = 'ALL';
-      summaryCacheByYear = {};
-      summaryAvailableYears = [];
       saveState();
       updateStaffHeaderUI();
       renderAll();
@@ -2113,9 +1924,10 @@
       const inputEl = document.getElementById('staffNameInput');
       const btn = document.getElementById('btnVerifyStaff');
       const rawName = (inputEl ? inputEl.value : '').trim().toUpperCase();
-      if (!rawName) {
+      const rawPin = (document.getElementById('staffPinInput').value || '').trim();
+      if (!rawName || !rawPin) {
         triggerFeedback('error');
-        setStaffModalStatus('Sila masukkan nama Staff anda.', 'err');
+        setStaffModalStatus('Sila masukkan nama Staff dan PIN anda.', 'err');
         return;
       }
 
@@ -2131,7 +1943,12 @@
       setStaffModalStatus('Menyemak pengesahan dengan pelayan...', '');
 
       try {
-        const res = await fetchWithTimeout(buildGetUrl(url, { action: 'verify', staff: rawName }), { method: 'GET', redirect: 'follow' });
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify', staffName: rawName, staffPin: rawPin })
+        });
         const data = await res.json();
         if (!data || !data.ok || !data.verified) {
           triggerFeedback('error');
@@ -2139,7 +1956,9 @@
           return;
         }
         state.staffName = String(data.staffName || rawName).trim().toUpperCase();
+        state.staffPin = rawPin;
         state.staffVerified = true;
+        document.getElementById('staffPinInput').value = '';
         saveState();
         triggerFeedback('tick');
         updateStaffHeaderUI();
@@ -2204,18 +2023,35 @@
       if (Array.isArray(data.articleSummary)) state.articleSummary = data.articleSummary;
       if (data.stats && typeof data.stats === 'object') state.stats = data.stats;
       state.lastSyncText = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
-      // Kosongkan cache ringkasan tahunan supaya data terkini ditarik semula
-      summaryCacheByYear = {};
       saveState();
       hideErrorBanner();
+      const dw = (state.stats && Array.isArray(state.stats.dataWarnings)) ? state.stats.dataWarnings.length : 0;
+      if (dw > 0) showErrorBanner(dw + ' amaran data dikesan dalam Stok_Masuk_PVD. Semak di Tetapan > Kesihatan.');
       setSyncStatus('synced');
       renderAll();
+    }
+
+    // Ralat di mana kita TIDAK tahu sama ada pelayan sudah menyimpan transaksi
+    // (timeout, rangkaian putus, respons rosak). Selamat dihantar semula kerana txId sama.
+    function isUncertainError(err) {
+      if (!err) return false;
+      if (err.serverRejected || err.unauthorized) return false;
+      return !!err.uncertain || err.name === 'AbortError' || err instanceof TypeError || navigator.onLine === false;
+    }
+
+    // Terangkan keputusan addOutgoing (termasuk transaksi yang sudah wujud / pendua)
+    function describeAddResult(data, fallbackLabel) {
+      const added = data && typeof data.addedCount === 'number' ? data.addedCount : null;
+      const dup = data && typeof data.skippedDuplicates === 'number' ? data.skippedDuplicates : 0;
+      if (added === 0 && dup > 0) return 'ℹ️ Transaksi ini sudah direkod sebelum ini — tidak ditambah semula (tiada pendua)';
+      if (added > 0 && dup > 0) return '✓ ' + added + ' ditambah, ' + dup + ' sudah wujud (dilangkau)';
+      return '✓ Berjaya tolak stok: ' + fallbackLabel;
     }
 
     async function postActionToServer(payload) {
       const url = (state.sheetUrl || '').trim();
       if (!url) throw new Error('URL Google Sheet belum ditetapkan.');
-      const bodyObj = Object.assign({ staffName: state.staffName || '' }, payload || {});
+      const bodyObj = Object.assign({ staffName: state.staffName || '', staffPin: state.staffPin || '' }, payload || {});
       const res = await fetchWithTimeout(url, {
         method: 'POST',
         redirect: 'follow',
@@ -2228,7 +2064,9 @@
       try {
         data = JSON.parse(text);
       } catch (e) {
-        throw new Error('Respons pelayan tidak sah (HTTP ' + res.status + ')');
+        const badErr = new Error('Respons pelayan tidak sah (HTTP ' + res.status + ')');
+        badErr.uncertain = true; // pelayan mungkin sudah memproses permintaan
+        throw badErr;
       }
       if (data && data.unauthorized) {
         handleUnauthorized(data.error);
@@ -2237,7 +2075,10 @@
         throw authErr;
       }
       if (!data || data.ok === false) {
-        throw new Error((data && data.error) ? data.error : 'Pelayan menolak permintaan.');
+        const rejErr = new Error((data && data.error) ? data.error : 'Pelayan menolak permintaan.');
+        // Pelayan menjawab dan menolak secara sah (cth. baki tidak mencukupi): jangan cuba semula
+        rejErr.serverRejected = !!data;
+        throw rejErr;
       }
       return data;
     }
@@ -2261,9 +2102,17 @@
       if (!isSilent) showToast(syncTab ? 'Menarik & mengemas kini tab Baki_Live_PVD...' : 'Menarik data Baki Live...');
 
       try {
-        const params = { staff: state.staffName };
-        if (syncTab) params.action = 'sync_tab';
-        const res = await fetchWithTimeout(buildGetUrl(state.sheetUrl, params), { method: 'GET', redirect: 'follow' });
+        const res = await fetchWithTimeout(state.sheetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: syncTab ? 'refreshSnapshot' : 'pull',
+            fresh: !isSilent,
+            staffName: state.staffName,
+            staffPin: state.staffPin
+          })
+        });
         const data = await res.json();
         if (data && data.unauthorized) {
           handleUnauthorized(data.error);
@@ -2271,9 +2120,6 @@
         }
         if (!data || !data.ok) throw new Error((data && data.error) ? data.error : 'Respons tidak sah');
         applyServerSnapshot(data);
-        if (currentTab === 'history' && currentHistSubTab === 'summary') {
-          fetchYearlySummary(true);
-        }
         if (!isSilent) {
           showToast(syncTab
             ? ('✓ Baki Live & Sheet dikemas kini (' + state.activeLots.length + ' lot aktif)')
@@ -2297,20 +2143,49 @@
       isQueueRunning = true;
       setSyncStatus('syncing', 'Hantar Giliran...');
       let allOk = true;
+      const rejectedNow = [];
+      const confirmedExisting = [];
       try {
         while (state.offlineQueue.length > 0) {
           const job = state.offlineQueue[0];
           try {
             const data = await postActionToServer(job.payload);
             state.offlineQueue.shift();
+            saveState();
             applyServerSnapshot(data);
+            if (data && data.addedCount === 0 && data.skippedDuplicates > 0) {
+              confirmedExisting.push(job.label || 'Transaksi');
+            }
           } catch (err) {
+            if (err && err.unauthorized) { allOk = false; break; }
+            if (err && err.serverRejected) {
+              // Ditolak pelayan: alihkan ke senarai gagal supaya tidak menyekat kerja lain
+              state.offlineQueue.shift();
+              state.failedQueue.push({
+                id: job.id,
+                label: job.label,
+                payload: job.payload,
+                error: err.message || 'Ditolak pelayan',
+                failedAt: new Date().toISOString()
+              });
+              rejectedNow.push((job.label || 'Transaksi') + ': ' + (err.message || 'Ditolak'));
+              saveState();
+              allOk = false;
+              continue;
+            }
+            // Ralat rangkaian / sementara: kekalkan dalam giliran, cuba lagi kemudian
             allOk = false;
-            if (err && err.unauthorized) break;
             setSyncStatus('error');
             showErrorBanner('Giliran tertunda gagal dihantar: ' + (err.message || 'Ralat rangkaian'));
             break;
           }
+        }
+        if (confirmedExisting.length) {
+          showToast('✓ Disahkan sudah direkod (tiada pendua): ' + confirmedExisting.join(', '));
+        }
+        if (rejectedNow.length) {
+          triggerFeedback('error');
+          showErrorBanner('⛔ ' + rejectedNow.length + ' transaksi offline DITOLAK pelayan & tidak dihantar: ' + rejectedNow.join(' | ') + '. Semak di Tetapan.');
         }
       } finally {
         isQueueRunning = false;
@@ -2343,24 +2218,21 @@
 
     function switchHistorySubTab(sub) {
       currentHistSubTab = sub;
-      ['logs', 'summary', 'closed', 'settings'].forEach(function(s) {
+      ['logs', 'closed', 'settings'].forEach(function(s) {
         document.getElementById('subtab-' + s).classList.toggle('active', s === sub);
         document.getElementById('hist-panel-' + s).classList.toggle('hidden', s !== sub);
       });
       if (sub === 'logs') renderLogsList();
-      if (sub === 'summary') {
-        populateSummaryYearOptions();
-        fetchYearlySummary(false);
-      }
       if (sub === 'closed') renderClosedLotsList();
       if (sub === 'settings') renderSettingsTab();
     }
 
+    // Prestasi: render tab aktif sahaja; tab lain dirender apabila dibuka (switchTab)
     function renderAll() {
       updateHeaderStats();
-      renderLiveTab();
-      renderOutgoingTab();
-      renderHistoryTab();
+      if (currentTab === 'live') renderLiveTab();
+      else if (currentTab === 'out') renderOutgoingTab();
+      else if (currentTab === 'history') renderHistoryTab();
     }
 
     function updateHeaderStats() {
@@ -2527,6 +2399,37 @@
       strip.appendChild(frag);
     }
 
+    const LIST_PAGE_SIZE = 40;
+    let liveRenderLimit = LIST_PAGE_SIZE;
+    let liveFilterSig = '';
+    let logsRenderLimit = LIST_PAGE_SIZE;
+    let logsFilterSig = '';
+    let liveSearchTimer = null;
+    let logsSearchTimer = null;
+
+    function debouncedRenderLive() {
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(renderLiveTab, 200);
+    }
+
+    function debouncedRenderLogs() {
+      clearTimeout(logsSearchTimer);
+      logsSearchTimer = setTimeout(renderLogsList, 200);
+    }
+
+    function buildLoadMoreButton(shown, total, onMore) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'text-align:center; padding:8px 0 4px;';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary';
+      btn.style.cssText = 'width:100%; font-weight:800;';
+      btn.textContent = '⬇️ Tunjuk lagi (' + shown + ' / ' + total + ')';
+      btn.onclick = onMore;
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
     function renderLiveTab() {
       const st = state.stats || {};
       const liveBal = st.totalLiveBalance || 0;
@@ -2617,6 +2520,12 @@
         return true;
       });
 
+      const liveSig = [q, filterVal, selectedArticleFilter, selectedItemMasterFilter].join('|');
+      if (liveSig !== liveFilterSig) {
+        liveFilterSig = liveSig;
+        liveRenderLimit = LIST_PAGE_SIZE;
+      }
+
       const container = document.getElementById('liveLotsContainer');
       container.innerHTML = '';
 
@@ -2626,7 +2535,7 @@
       }
 
       const frag = document.createDocumentFragment();
-      filtered.forEach(function(lot) {
+      filtered.slice(0, liveRenderLimit).forEach(function(lot) {
         const isZero = lot.balance <= 0;
         const isSpecial = !!lot.isSpecial;
         const pct = lot.totalIn > 0 ? Math.max(0, Math.min(100, Math.round((lot.balance / lot.totalIn) * 100))) : 0;
@@ -2722,6 +2631,12 @@
         frag.appendChild(card);
       });
 
+      if (filtered.length > liveRenderLimit) {
+        frag.appendChild(buildLoadMoreButton(liveRenderLimit, filtered.length, function() {
+          liveRenderLimit += LIST_PAGE_SIZE;
+          renderLiveTab();
+        }));
+      }
       container.appendChild(frag);
     }
 
@@ -3390,16 +3305,24 @@
         const data = await postActionToServer(payload);
         triggerFeedback('tick');
         applyServerSnapshot(data);
-        showToast('✓ Berjaya tolak stok: ' + summaryLabel);
+        showToast(describeAddResult(data, summaryLabel));
         return true;
       } catch (err) {
         console.error('submitOutgoing error:', err);
         if (err && err.unauthorized) return false;
-        if (navigator.onLine === false || (err && err.name === 'AbortError') || String(err.message || '').indexOf('Failed to fetch') !== -1) {
-          state.offlineQueue.push({ id: generateTxId(), label: summaryLabel, payload: payload });
+        if (isUncertainError(err)) {
+          // txId dalam payload kekal sama, jadi hantar semula adalah selamat (pelayan langkau pendua)
+          const wasOffline = navigator.onLine === false;
+          state.offlineQueue.push({ id: generateTxId(), label: summaryLabel, payload: payload, uncertain: !wasOffline });
           saveState();
           setSyncStatus('error');
-          showToast('📡 Offline — disimpan dalam giliran untuk dihantar automatik');
+          if (wasOffline) {
+            showToast('📡 Offline — disimpan dalam giliran untuk dihantar automatik');
+          } else {
+            showToast('⏳ Tiada jawapan jelas daripada pelayan. Transaksi mungkin sudah direkod — akan disahkan semula automatik (tiada pendua).');
+            setTimeout(function() { drainOfflineQueue(); }, 5000);
+          }
+          renderSettingsTab();
           return true;
         }
         triggerFeedback('error');
@@ -3492,494 +3415,14 @@
     }
 
     // ==========================================
-    // TAB 3: SEJARAH, RINGKASAN BULANAN/YTD & ARKIB
+    // TAB 3: SEJARAH, LOT SELESAI & TETAPAN
     // ==========================================
     function renderHistoryTab() {
       if (currentHistSubTab === 'logs') renderLogsList();
-      if (currentHistSubTab === 'summary') {
-        populateSummaryYearOptions();
-        renderSummaryView();
-      }
       if (currentHistSubTab === 'closed') renderClosedLotsList();
       if (currentHistSubTab === 'settings') renderSettingsTab();
     }
 
-    // ----- SUB-TAB: RINGKASAN BULANAN & YTD -----
-    function initSummaryControls() {
-      const now = new Date();
-      const monthSel = document.getElementById('summaryMonthSelect');
-      if (monthSel && !monthSel.dataset.inited) {
-        monthSel.value = String(now.getMonth() + 1);
-        monthSel.dataset.inited = '1';
-      }
-      populateSummaryYearOptions();
-    }
-
-    function populateSummaryYearOptions() {
-      const sel = document.getElementById('summaryYearSelect');
-      if (!sel) return;
-      const curSelected = sel.value;
-      const yearSet = new Set();
-      const thisYear = String(new Date().getFullYear());
-      yearSet.add(thisYear);
-
-      summaryAvailableYears.forEach(function(y) {
-        if (/^\d{4}$/.test(String(y))) yearSet.add(String(y));
-      });
-      state.recentLogs.forEach(function(r) {
-        if (r.date && /^\d{4}-/.test(r.date)) yearSet.add(r.date.slice(0, 4));
-      });
-      state.closedLots.forEach(function(c) {
-        const m = String(c.failArkib || '').match(/\b(20\d{2})\b/);
-        if (m) yearSet.add(m[1]);
-      });
-
-      const years = Array.from(yearSet).sort(function(a, b) { return b.localeCompare(a); });
-      sel.innerHTML = '';
-      years.forEach(function(y) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.textContent = y;
-        sel.appendChild(opt);
-      });
-
-      if (curSelected && years.indexOf(curSelected) !== -1) {
-        sel.value = curSelected;
-      } else {
-        sel.value = years[0] || thisYear;
-      }
-    }
-
-    function buildFallbackSummaryFromLocalLogs(targetYear) {
-      const bucketMap = {};
-      let scanned = 0;
-      state.recentLogs.forEach(function(r) {
-        if (!r.date || r.date.slice(0, 4) !== targetYear) return;
-        const m = parseInt(r.date.slice(5, 7), 10);
-        if (isNaN(m) || m < 1 || m > 12) return;
-        scanned++;
-        const jenis = String(r.jenis || 'KELUAR').toUpperCase();
-        const art = String(r.article || 'LAIN-LAIN').toUpperCase();
-        const im = String(r.itemMaster || '-').toUpperCase();
-        const lotNo = String(r.lotNo || '-').toUpperCase();
-        const key = [m, jenis, art, im, lotNo].join('|');
-        if (!bucketMap[key]) {
-          bucketMap[key] = {
-            month: m,
-            jenis: jenis,
-            article: art,
-            itemMaster: im,
-            lotNo: lotNo,
-            qtyOut: 0,
-            txCount: 0,
-            doNos: [],
-            source: 'AKTIF'
-          };
-        }
-        bucketMap[key].qtyOut += (parseInt(r.qtyOut, 10) || 0);
-        bucketMap[key].txCount++;
-        const dn = String(r.doNo || '').trim().toUpperCase();
-        if (dn && bucketMap[key].doNos.indexOf(dn) === -1) bucketMap[key].doNos.push(dn);
-      });
-
-      return {
-        year: targetYear,
-        isFallback: true,
-        hasArchiveFile: false,
-        archiveFileName: '',
-        activeRowsScanned: scanned,
-        archiveRowsScanned: 0,
-        buckets: Object.values(bucketMap)
-      };
-    }
-
-    function onSummaryYearChanged() {
-      fetchYearlySummary(false);
-    }
-
-    async function fetchYearlySummary(forceRefresh) {
-      if (!isStaffAuthorized()) return;
-      populateSummaryYearOptions();
-      const yearSel = document.getElementById('summaryYearSelect');
-      const targetYear = (yearSel && yearSel.value) ? yearSel.value : String(new Date().getFullYear());
-
-      if (!forceRefresh && summaryCacheByYear[targetYear] && !summaryCacheByYear[targetYear].isFallback) {
-        renderSummaryView();
-        return;
-      }
-
-      const btn = document.getElementById('btnRefreshSummary');
-      if (btn) btn.disabled = true;
-      isSummaryLoading = true;
-      renderSummaryView();
-
-      try {
-        const res = await fetchWithTimeout(
-          buildGetUrl(state.sheetUrl, { action: 'summary', year: targetYear, staff: state.staffName }),
-          { method: 'GET', redirect: 'follow' }
-        );
-        const data = await res.json();
-        if (data && data.unauthorized) {
-          handleUnauthorized(data.error);
-          return;
-        }
-        if (data && data.ok && Array.isArray(data.buckets)) {
-          if (Array.isArray(data.availableYears) && data.availableYears.length) {
-            summaryAvailableYears = data.availableYears;
-            populateSummaryYearOptions();
-            if (yearSel) yearSel.value = String(data.year || targetYear);
-          }
-          summaryCacheByYear[String(data.year || targetYear)] = {
-            year: String(data.year || targetYear),
-            isFallback: false,
-            hasArchiveFile: !!data.hasArchiveFile,
-            archiveFileName: data.archiveFileName || '',
-            activeRowsScanned: data.activeRowsScanned || 0,
-            archiveRowsScanned: data.archiveRowsScanned || 0,
-            buckets: data.buckets
-          };
-          if (forceRefresh) showToast('✓ Ringkasan ' + targetYear + ' dikemas kini');
-        } else {
-          // Pelayan masih versi lama (< LIVE-V1.4) — guna fallback daripada Log Aktif
-          summaryCacheByYear[targetYear] = buildFallbackSummaryFromLocalLogs(targetYear);
-        }
-      } catch (err) {
-        console.error('fetchYearlySummary error:', err);
-        summaryCacheByYear[targetYear] = buildFallbackSummaryFromLocalLogs(targetYear);
-        if (forceRefresh) showToast('Gagal tarik ringkasan arkib — papar data tempatan');
-      } finally {
-        isSummaryLoading = false;
-        if (btn) btn.disabled = false;
-        renderSummaryView();
-      }
-    }
-
-    function clearSummarySearch() {
-      document.getElementById('searchSummaryInput').value = '';
-      renderSummaryView();
-    }
-
-    function toggleSummaryArticle(art) {
-      summaryCollapsedArticles[art] = !summaryCollapsedArticles[art];
-      renderSummaryView();
-    }
-
-    function toggleAllSummaryArticles() {
-      const grouped = computeFilteredSummaryModel();
-      summaryAllCollapsed = !summaryAllCollapsed;
-      grouped.articles.forEach(function(a) {
-        summaryCollapsedArticles[a.article] = summaryAllCollapsed;
-      });
-      renderSummaryView();
-    }
-
-    function computeFilteredSummaryModel() {
-      const yearSel = document.getElementById('summaryYearSelect');
-      const monthSel = document.getElementById('summaryMonthSelect');
-      const jenisSel = document.getElementById('summaryJenisSelect');
-      const searchEl = document.getElementById('searchSummaryInput');
-
-      const year = (yearSel && yearSel.value) ? yearSel.value : String(new Date().getFullYear());
-      const selMonth = parseInt((monthSel && monthSel.value) ? monthSel.value : (new Date().getMonth() + 1), 10) || 1;
-      const jenisFilter = (jenisSel && jenisSel.value) ? jenisSel.value : 'all';
-      const q = (searchEl ? searchEl.value : '').trim().toUpperCase();
-
-      const cached = summaryCacheByYear[year] || buildFallbackSummaryFromLocalLogs(year);
-      const buckets = Array.isArray(cached.buckets) ? cached.buckets : [];
-
-      const articleMap = {};
-      let monthTotalRolls = 0;
-      let ytdTotalRolls = 0;
-      const monthLotsSet = new Set();
-      const ytdLotsSet = new Set();
-      const monthDosSet = new Set();
-      const ytdDosSet = new Set();
-
-      buckets.forEach(function(b) {
-        const m = parseInt(b.month, 10) || 0;
-        if (m < 1 || m > selMonth) return; // YTD = Jan hingga bulan dipilih
-        const bJenis = String(b.jenis || 'KELUAR').toUpperCase();
-        if (jenisFilter !== 'all' && bJenis !== jenisFilter) return;
-
-        const art = String(b.article || 'LAIN-LAIN').toUpperCase();
-        const im = String(b.itemMaster || '-').toUpperCase();
-        const lotNo = String(b.lotNo || '-').toUpperCase();
-        const qty = parseInt(b.qtyOut, 10) || 0;
-        if (qty <= 0) return;
-
-        if (q) {
-          const hay = (art + ' ' + im + ' ' + lotNo).toUpperCase();
-          if (hay.indexOf(q) === -1) return;
-        }
-
-        const isSelMonth = (m === selMonth);
-        const doArr = Array.isArray(b.doNos) ? b.doNos : [];
-
-        ytdTotalRolls += qty;
-        ytdLotsSet.add(lotNo);
-        doArr.forEach(function(dn) { if (dn) ytdDosSet.add(dn); });
-
-        if (isSelMonth) {
-          monthTotalRolls += qty;
-          monthLotsSet.add(lotNo);
-          doArr.forEach(function(dn) { if (dn) monthDosSet.add(dn); });
-        }
-
-        if (!articleMap[art]) {
-          articleMap[art] = {
-            article: art,
-            monthQty: 0,
-            ytdQty: 0,
-            lotMap: {}
-          };
-        }
-        articleMap[art].ytdQty += qty;
-        if (isSelMonth) articleMap[art].monthQty += qty;
-
-        if (!articleMap[art].lotMap[lotNo]) {
-          articleMap[art].lotMap[lotNo] = {
-            lotNo: lotNo,
-            itemMaster: im,
-            monthQty: 0,
-            ytdQty: 0,
-            hasAktif: false,
-            hasArkib: false
-          };
-        }
-        const lotEntry = articleMap[art].lotMap[lotNo];
-        if ((!lotEntry.itemMaster || lotEntry.itemMaster === '-') && im && im !== '-') {
-          lotEntry.itemMaster = im;
-        }
-        lotEntry.ytdQty += qty;
-        if (isSelMonth) lotEntry.monthQty += qty;
-
-        const src = String(b.source || 'AKTIF').toUpperCase();
-        if (src === 'ARKIB') lotEntry.hasArkib = true;
-        else if (src === 'CAMPUR') { lotEntry.hasAktif = true; lotEntry.hasArkib = true; }
-        else lotEntry.hasAktif = true;
-      });
-
-      const articles = Object.values(articleMap).map(function(a) {
-        const lots = Object.values(a.lotMap).map(function(l) {
-          let srcLabel = 'AKTIF';
-          if (l.hasArkib && l.hasAktif) srcLabel = 'CAMPUR';
-          else if (l.hasArkib) srcLabel = 'ARKIB';
-          return Object.assign({}, l, { source: srcLabel });
-        }).sort(function(x, y) {
-          return compareLotNoAsc(x.lotNo, y.lotNo);
-        });
-        return {
-          article: a.article,
-          monthQty: a.monthQty,
-          ytdQty: a.ytdQty,
-          lots: lots
-        };
-      }).sort(function(a, b) {
-        return a.article.localeCompare(b.article);
-      });
-
-      return {
-        year: year,
-        selMonth: selMonth,
-        jenisFilter: jenisFilter,
-        cached: cached,
-        monthTotalRolls: monthTotalRolls,
-        ytdTotalRolls: ytdTotalRolls,
-        monthLotCount: monthLotsSet.size,
-        ytdLotCount: ytdLotsSet.size,
-        monthDoCount: monthDosSet.size,
-        ytdDoCount: ytdDosSet.size,
-        articles: articles
-      };
-    }
-
-    function renderSummaryView() {
-      const q = (document.getElementById('searchSummaryInput').value || '').trim();
-      document.getElementById('clearSummarySearchBtn').classList.toggle('hidden', !q);
-
-      const model = computeFilteredSummaryModel();
-      const monthName = MONTH_SHORT_MY[model.selMonth - 1] || ('BLN ' + model.selMonth);
-      const ytdRangeLabel = model.selMonth === 1 ? ('JAN ' + model.year) : ('JAN–' + monthName + ' ' + model.year);
-
-      // Kemas kini nota sumber (Aktif + Arkib Tahunan)
-      const noteEl = document.getElementById('summarySourceNote');
-      if (noteEl) {
-        noteEl.classList.remove('warn');
-        if (isSummaryLoading) {
-          noteEl.innerHTML = '<span>⏳ Memuatkan ringkasan Bulanan &amp; YTD (' + escapeHtml(model.year) + ')...</span>';
-        } else if (model.cached.isFallback) {
-          noteEl.classList.add('warn');
-          noteEl.innerHTML = '<span>⚠️ Paparan Log Aktif sahaja — naik taraf <b>Code.gs (LIVE-V1.4)</b> untuk gabungkan data <b>PVD Keluar Arkib ' + escapeHtml(model.year) + '</b>.</span>';
-        } else {
-          const archText = model.cached.hasArchiveFile
-            ? (' + ' + escapeHtml(model.cached.archiveFileName) + ' (' + formatNum(model.cached.archiveRowsScanned) + ' baris)')
-            : ' (Tiada fail arkib keluar bagi ' + escapeHtml(model.year) + ')';
-          noteEl.innerHTML = '<span>✓ Log Aktif (' + formatNum(model.cached.activeRowsScanned) + ' baris)' + archText + '</span>';
-        }
-      }
-
-      // KPI Bulanan & YTD
-      const mPlt = calcPalletInfo(model.monthTotalRolls);
-      const yPlt = calcPalletInfo(model.ytdTotalRolls);
-
-      document.getElementById('sumKpiMonthLabel').textContent = 'Bulan ' + monthName + ' ' + model.year;
-      document.getElementById('sumKpiMonthVal').textContent = formatNum(model.monthTotalRolls);
-      document.getElementById('sumKpiMonthPlt').innerHTML = mPlt.compactHtml;
-      document.getElementById('sumKpiMonthSub').textContent = model.monthLotCount + ' lot • ' + model.monthDoCount + ' DO';
-
-      document.getElementById('sumKpiYtdLabel').textContent = 'YTD (' + ytdRangeLabel + ')';
-      document.getElementById('sumKpiYtdVal').textContent = formatNum(model.ytdTotalRolls);
-      document.getElementById('sumKpiYtdPlt').innerHTML = yPlt.compactHtml;
-      document.getElementById('sumKpiYtdSub').textContent = model.ytdLotCount + ' lot • ' + model.ytdDoCount + ' DO';
-
-      const totalLotLines = model.articles.reduce(function(acc, a) { return acc + a.lots.length; }, 0);
-      document.getElementById('summaryListCount').textContent = model.articles.length + ' Article • ' + totalLotLines + ' Lot';
-
-      const toggleBtn = document.getElementById('btnToggleExpandSummary');
-      if (toggleBtn) {
-        toggleBtn.textContent = summaryAllCollapsed ? 'Buka Semua Lot' : 'Tutup Semua Lot';
-      }
-
-      const container = document.getElementById('summaryListContainer');
-      container.innerHTML = '';
-
-      if (isSummaryLoading && !model.articles.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:12px;">⏳ Menyusun data ringkasan ' + escapeHtml(model.year) + '...</div>';
-        return;
-      }
-
-      if (!model.articles.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); font-size:12px;">Tiada rekod pengeluaran bagi tempoh ' + escapeHtml(ytdRangeLabel) + '.</div>';
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      model.articles.forEach(function(artObj) {
-        const isCollapsed = !!summaryCollapsedArticles[artObj.article];
-        const artMonthPlt = calcPalletInfo(artObj.monthQty);
-        const artYtdPlt = calcPalletInfo(artObj.ytdQty);
-
-        const card = document.createElement('div');
-        card.className = 'sum-art-card';
-
-        const headBtn = document.createElement('button');
-        headBtn.type = 'button';
-        headBtn.className = 'sum-art-head';
-        headBtn.onclick = function() { toggleSummaryArticle(artObj.article); };
-        headBtn.innerHTML =
-          '<div style="min-width:0;">' +
-            '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-              '<span class="pill pill-art">' + escapeHtml(artObj.article) + '</span>' +
-              '<span style="font-size:11px; color:var(--text-muted); font-weight:700;">' + artObj.lots.length + ' lot ' + (isCollapsed ? '▸' : '▾') + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="sum-art-col">' +
-            '<div class="sum-col-lbl">' + escapeHtml(monthName) + '</div>' +
-            '<div class="sum-col-val month mono">' + formatNum(artObj.monthQty) + '</div>' +
-            '<div class="sum-col-plt mono">' + artMonthPlt.compactHtml + '</div>' +
-          '</div>' +
-          '<div class="sum-art-col">' +
-            '<div class="sum-col-lbl">YTD</div>' +
-            '<div class="sum-col-val ytd mono">' + formatNum(artObj.ytdQty) + '</div>' +
-            '<div class="sum-col-plt mono">' + artYtdPlt.compactHtml + '</div>' +
-          '</div>';
-        card.appendChild(headBtn);
-
-        if (!isCollapsed) {
-          const body = document.createElement('div');
-          body.className = 'sum-lot-body';
-          let rowsHtml =
-            '<div class="sum-lot-hdr">' +
-              '<span>No. Lot / Item Master</span>' +
-              '<span style="text-align:right;">' + escapeHtml(monthName) + '</span>' +
-              '<span style="text-align:right;">YTD</span>' +
-            '</div>';
-
-          artObj.lots.forEach(function(l) {
-            const lMonthPlt = calcPalletInfo(l.monthQty);
-            const lYtdPlt = calcPalletInfo(l.ytdQty);
-            const srcBadge = l.source === 'ARKIB'
-              ? ' <span class="pill pill-arkib" style="font-size:9px; padding:1px 5px;">ARKIB</span>'
-              : (l.source === 'CAMPUR' ? ' <span class="pill pill-baki2026" style="font-size:9px; padding:1px 5px;">AKTIF+ARKIB</span>' : '');
-
-            rowsHtml +=
-              '<div class="sum-lot-row">' +
-                '<div style="min-width:0;">' +
-                  '<div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">' +
-                    '<span class="mono" style="font-size:13px; font-weight:900;">' + escapeHtml(l.lotNo) + '</span>' +
-                    srcBadge +
-                  '</div>' +
-                  '<div class="mono" style="font-size:10px; color:var(--text-muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(l.itemMaster) + '</div>' +
-                '</div>' +
-                '<div class="sum-lot-num">' +
-                  '<div class="sum-lot-roll mono' + (l.monthQty === 0 ? ' zero' : '') + '" style="' + (l.monthQty > 0 ? 'color:var(--danger);' : '') + '">' + (l.monthQty > 0 ? formatNum(l.monthQty) : '-') + '</div>' +
-                  '<div class="sum-col-plt mono">' + (l.monthQty > 0 ? lMonthPlt.compactHtml : '') + '</div>' +
-                '</div>' +
-                '<div class="sum-lot-num">' +
-                  '<div class="sum-lot-roll mono" style="color:var(--blue);">' + formatNum(l.ytdQty) + '</div>' +
-                  '<div class="sum-col-plt mono">' + lYtdPlt.compactHtml + '</div>' +
-                '</div>' +
-              '</div>';
-          });
-
-          body.innerHTML = rowsHtml;
-          card.appendChild(body);
-        }
-
-        frag.appendChild(card);
-      });
-
-      container.appendChild(frag);
-    }
-
-    async function copySummaryTSV() {
-      const model = computeFilteredSummaryModel();
-      if (!model.articles.length) {
-        showToast('Tiada data ringkasan untuk disalin');
-        return;
-      }
-      const monthName = MONTH_SHORT_MY[model.selMonth - 1] || ('BLN_' + model.selMonth);
-      const header = [
-        'Tahun', 'Bulan', 'Jenis', 'Article', 'Item_Master', 'Lot_No',
-        'Keluar_' + monthName + '_Roll', 'Keluar_' + monthName + '_Pallet',
-        'Keluar_YTD_Roll', 'Keluar_YTD_Pallet', 'Sumber'
-      ].join('\t');
-
-      const lines = [];
-      model.articles.forEach(function(a) {
-        a.lots.forEach(function(l) {
-          lines.push([
-            model.year,
-            monthName,
-            model.jenisFilter === 'all' ? 'SEMUA' : model.jenisFilter,
-            a.article,
-            l.itemMaster,
-            l.lotNo,
-            l.monthQty,
-            calcPalletInfo(l.monthQty).plainText,
-            l.ytdQty,
-            calcPalletInfo(l.ytdQty).plainText,
-            l.source
-          ].join('\t'));
-        });
-      });
-
-      const tsv = header + '\n' + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(tsv);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = tsv;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      triggerFeedback('tick');
-      showToast('✓ Ringkasan ' + monthName + ' & YTD disalin (' + lines.length + ' baris lot)');
-    }
-
-    // ----- SUB-TAB: LOG KELUAR -----
     function clearLogsSearch() {
       document.getElementById('searchLogsInput').value = '';
       renderLogsList();
@@ -4005,6 +3448,12 @@
       const totalRolls = filtered.reduce(function(a, b) { return a + (parseInt(b.qtyOut, 10) || 0); }, 0);
       document.getElementById('logsSummaryCount').textContent = filtered.length + ' rekod • Jumlah Keluar: ' + formatNum(totalRolls) + ' roll';
 
+      const logsSig = [q, document.getElementById('filterLogsJenisSelect').value].join('|');
+      if (logsSig !== logsFilterSig) {
+        logsFilterSig = logsSig;
+        logsRenderLimit = LIST_PAGE_SIZE;
+      }
+
       const container = document.getElementById('logsListContainer');
       container.innerHTML = '';
       if (!filtered.length) {
@@ -4013,7 +3462,7 @@
       }
 
       const frag = document.createDocumentFragment();
-      filtered.forEach(function(r) {
+      filtered.slice(0, logsRenderLimit).forEach(function(r) {
         const transportHtml = (r.truckNo || r.sealNo)
           ? ('<br>' +
               (r.truckNo ? '🚚 <b class="mono">' + escapeHtml(r.truckNo) + '</b>' : '') +
@@ -4052,6 +3501,12 @@
         div.querySelector('[data-del-tx]').onclick = function() { deleteTxNow(r.txId); };
         frag.appendChild(div);
       });
+      if (filtered.length > logsRenderLimit) {
+        frag.appendChild(buildLoadMoreButton(logsRenderLimit, filtered.length, function() {
+          logsRenderLimit += LIST_PAGE_SIZE;
+          renderLogsList();
+        }));
+      }
       container.appendChild(frag);
     }
 
@@ -4265,8 +3720,72 @@
       document.getElementById('healthActiveLots').textContent = (st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length) + ' lot';
       document.getElementById('healthSpecialLots').textContent = specialCount + ' lot';
       document.getElementById('healthClosedLots').textContent = (st.closedLotsCount !== undefined ? st.closedLotsCount : state.closedLots.length) + ' lot';
-      document.getElementById('healthOfflineQueue').textContent = state.offlineQueue.length + ' kerja';
-      document.getElementById('queueControlRow').classList.toggle('hidden', state.offlineQueue.length === 0);
+      document.getElementById('healthOfflineQueue').textContent = state.offlineQueue.length + ' kerja' + (state.failedQueue.length ? (' • ' + state.failedQueue.length + ' ditolak') : '');
+      document.getElementById('queueControlRow').classList.toggle('hidden', state.offlineQueue.length === 0 && state.failedQueue.length === 0);
+      renderFailedQueue();
+      renderDataWarnings();
+    }
+
+    function renderDataWarnings() {
+      const box = document.getElementById('dataWarningsBox');
+      const list = document.getElementById('dataWarningsList');
+      if (!box || !list) return;
+      const w = (state.stats && Array.isArray(state.stats.dataWarnings)) ? state.stats.dataWarnings : [];
+      box.classList.toggle('hidden', w.length === 0);
+      list.innerHTML = w.map(function(t) { return '• ' + escapeHtml(t); }).join('<br>');
+    }
+
+    function renderFailedQueue() {
+      const box = document.getElementById('failedQueueBox');
+      const list = document.getElementById('failedQueueList');
+      if (!box || !list) return;
+      list.innerHTML = '';
+      box.classList.toggle('hidden', state.failedQueue.length === 0);
+      state.failedQueue.forEach(function(job) {
+        const items = (job.payload && Array.isArray(job.payload.items)) ? job.payload.items : [];
+        const detail = items.map(function(it) { return escapeHtml(it.lotNo) + ': ' + escapeHtml(it.qtyOut) + ' roll'; }).join('<br>');
+        const div = document.createElement('div');
+        div.style.cssText = 'background:var(--surface); border:1px solid var(--danger-border); border-radius:10px; padding:8px; font-size:11.5px; line-height:1.4;';
+        div.innerHTML =
+          '<div style="font-weight:800;">' + escapeHtml(job.label || 'Transaksi') + '</div>' +
+          (detail ? '<div class="mono" style="color:var(--text-muted);">' + detail + '</div>' : '') +
+          '<div style="color:var(--danger); font-weight:700; margin:4px 0;">Sebab: ' + escapeHtml(job.error || '-') + '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>';
+        const row = div.lastChild;
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-primary';
+        retryBtn.style.cssText = 'padding:6px 8px; font-size:11px;';
+        retryBtn.textContent = '↻ Cuba Semula';
+        retryBtn.onclick = function() { retryFailedJob(job.id); };
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-secondary';
+        delBtn.style.cssText = 'padding:6px 8px; font-size:11px; color:var(--danger);';
+        delBtn.textContent = '🗑️ Buang';
+        delBtn.onclick = function() { discardFailedJob(job.id); };
+        row.appendChild(retryBtn);
+        row.appendChild(delBtn);
+        list.appendChild(div);
+      });
+    }
+
+    function retryFailedJob(jobId) {
+      const idx = state.failedQueue.findIndex(function(j) { return j.id === jobId; });
+      if (idx === -1) return;
+      const job = state.failedQueue.splice(idx, 1)[0];
+      // txId dikekalkan, jadi pelayan tidak akan merekod pendua jika ia pernah diterima
+      state.offlineQueue.push({ id: job.id, label: job.label, payload: job.payload });
+      saveState();
+      renderSettingsTab();
+      drainOfflineQueue();
+    }
+
+    function discardFailedJob(jobId) {
+      if (!confirm('Buang transaksi ditolak ini? Ia tidak akan dihantar lagi.')) return;
+      state.failedQueue = state.failedQueue.filter(function(j) { return j.id !== jobId; });
+      saveState();
+      renderSettingsTab();
     }
 
     function saveWebhookUrl() {
@@ -4284,6 +3803,7 @@
     function clearOfflineQueue() {
       if (!confirm('Padam semua transaksi dalam giliran offline?')) return;
       state.offlineQueue = [];
+      state.failedQueue = [];
       saveState();
       setSyncStatus('synced');
       renderSettingsTab();
@@ -4323,7 +3843,6 @@
       fifoTempSkippedLots = [];
       selectedArticleFilter = 'ALL';
       selectedItemMasterFilter = 'ALL';
-      summaryCacheByYear = {};
       saveState();
       renderAll();
       pullLiveData({ silent: false, syncTab: true });
@@ -4337,7 +3856,6 @@
       updateStaffHeaderUI();
       setOutgoingJenis('KELUAR');
       setOutgoingMode('fifo');
-      initSummaryControls();
       document.getElementById('outDateInput').value = getTodayISO();
       renderAll();
 
