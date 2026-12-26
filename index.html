@@ -5580,7 +5580,7 @@
  const data = await postActionToServer(Object.assign({ action: 'getLogs' }, params || {}), FETCH_TIMEOUT_MS);
  if (data && Array.isArray(data.logs)) {
  mergeExtraLogs(data.logs);
- if (params && params.all && !params.lotNo && !params.jenis && !params.query && (!params.scope || params.scope === 'active')) {
+ if (params && params.all && !params.lotNo && !params.month && !params.jenis && !params.query && (!params.scope || params.scope === 'active')) {
  extraLogsLoadedAll = true;
  }
  }
