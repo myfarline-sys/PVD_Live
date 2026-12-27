@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pvd-live-stock-v2-5';
+const CACHE_NAME = 'pvd-live-stock-v2-6-2';
 const REQUIRED_ASSETS = [
   './',
   './index.html'
@@ -43,7 +43,6 @@ self.addEventListener('install', (event) => {
         await cacheRequiredAssets(cache);
         await cacheOptionalAssets(cache);
       })
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -108,7 +107,7 @@ async function matchHtmlFallback(req) {
 // Strategi Fetch:
 // 1. Jangan cache permintaan POST atau API Google Apps Script (data stok mesti sentiasa live)
 // 2. Network-First bertimeout (5s) untuk HTML dengan penyegerakan cache './' & './index.html'
-// 3. Stale-While-Revalidate untuk aset statik dengan jaminan sentiasa memulangkan Response sah
+// 3. Stale-While-Revalidate untuk aset statik dengan event.waitUntil segerak (selamat di iOS Safari & Firefox)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
@@ -139,8 +138,12 @@ self.addEventListener('fetch', (event) => {
       try {
         const networkRes = await fetchWithTimeout(req, HTML_NETWORK_TIMEOUT_MS);
         if (networkRes && networkRes.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          event.waitUntil(syncHtmlCache(cache, req, url, networkRes.clone()));
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await syncHtmlCache(cache, req, url, networkRes.clone());
+          } catch (cacheErr) {
+            // Ralat kemas kini cache tidak membatalkan respons HTML rangkaian yang sah
+          }
           return networkRes;
         }
         return await matchHtmlFallback(req);
@@ -152,23 +155,28 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Stale-While-Revalidate untuk aset statik (ikon, manifest)
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(req);
-
-    const networkPromise = fetch(req)
-      .then(async (networkRes) => {
-        if (networkRes && networkRes.ok) {
+  // Daftar event.waitUntil secara SEGERAK sebelum sebarang await
+  const cachePromise = caches.open(CACHE_NAME);
+  const networkPromise = fetch(req)
+    .then(async (networkRes) => {
+      if (networkRes && networkRes.ok) {
+        try {
+          const cache = await cachePromise;
           await cache.put(req, networkRes.clone());
+        } catch (cacheErr) {
+          // Abaikan ralat tulis cache aset statik
         }
-        return networkRes;
-      })
-      .catch(() => null);
+      }
+      return networkRes;
+    })
+    .catch(() => null);
 
-    if (cached) {
-      event.waitUntil(networkPromise);
-      return cached;
-    }
+  event.waitUntil(networkPromise);
+
+  event.respondWith((async () => {
+    const cache = await cachePromise;
+    const cached = await cache.match(req);
+    if (cached) return cached;
 
     const fresh = await networkPromise;
     if (fresh) return fresh;
