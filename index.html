@@ -1638,7 +1638,10 @@
  <!-- ==================== TAB 2: REKOD PENGELUARAN (AUTO-FIFO & MANUAL) ==================== -->
  <section id="tab-out" class="hidden">
  <div class="card">
- <h2 style="margin:0 0 4px; font-size:15px;">Rekod Pengeluaran / Tolak Stok Roll</h2>
+ <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+ <h2 style="margin:0; font-size:15px;">Rekod Pengeluaran / Tolak Stok Roll</h2>
+ <button type="button" class="btn-secondary" style="width:auto; min-height:34px; padding:5px 10px; font-size:11.5px; font-weight:800; flex-shrink:0;" onclick="resetOutgoingForm()" title="Kosongkan borang untuk mula semula">↺ Reset</button>
+ </div>
  <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
  Guna <b>Auto-FIFO</b> untuk pecah lot automatik (No. Lot menaik, langkau lot Special), atau <b>Manual</b> untuk pilih 1 lot tertentu.
  </p>
@@ -1755,6 +1758,12 @@
  ✓ Tolak Sekarang
  </button>
  </div>
+ </div>
+
+ <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+ <button type="button" id="btnResetOutForm" class="btn-secondary" style="font-weight:800; color:var(--text-muted);" onclick="resetOutgoingForm()">
+ ↺ Reset Borang (Mula Semula)
+ </button>
  </div>
  </div>
 
@@ -4167,6 +4176,54 @@
  }
  }
 
+ function resetOutgoingForm() {
+ const dateEl = document.getElementById('outDateInput');
+ const doEl = document.getElementById('outDoInput');
+ const truckEl = document.getElementById('outTruckInput');
+ const sealEl = document.getElementById('outSealInput');
+ const fifoQtyEl = document.getElementById('fifoQtyInput');
+ const fifoNoteEl = document.getElementById('fifoNoteInput');
+ const lotFilterEl = document.getElementById('outLotFilterInput');
+ const manualQtyEl = document.getElementById('outQtyInput');
+ const manualNoteEl = document.getElementById('outNoteInput');
+
+ if (dateEl) dateEl.value = getTodayISO();
+ outDateManuallyEdited = false;
+
+ if (doEl) {
+ doEl.value = '';
+ doEl.classList.remove('input-invalid');
+ }
+ if (truckEl) truckEl.value = '';
+ if (sealEl) sealEl.value = '';
+ if (fifoQtyEl) {
+ fifoQtyEl.value = '';
+ fifoQtyEl.classList.remove('input-invalid');
+ }
+ if (fifoNoteEl) fifoNoteEl.value = '';
+ if (lotFilterEl) lotFilterEl.value = '';
+ if (manualQtyEl) manualQtyEl.value = '';
+ if (manualNoteEl) manualNoteEl.value = '';
+ validateManualQtyInput();
+
+ fifoTempSkippedLots = [];
+ currentFifoPlan = null;
+
+ if (currentOutgoingMode === 'fifo') {
+ populateFifoSpecDropdown();
+ } else {
+ populateOutLotDropdown();
+ }
+
+ triggerFeedback('tick');
+ showToast('↺ Borang pengeluaran dikosongkan');
+ try {
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+ } catch (e) {
+ window.scrollTo(0, 0);
+ }
+ }
+
  function getDraftQtyForLot(lotNo) {
  return state.draftCart
  .filter(function(d) { return d.lotNo === lotNo; })
@@ -4522,16 +4579,20 @@
  if (!currentFifoPlan || !currentFifoPlan.allocations.length) return '';
  const g = currentFifoPlan.group;
  const dateRaw = document.getElementById('outDateInput').value || getTodayISO();
+ const doNo = (document.getElementById('outDoInput').value || '').trim().toUpperCase();
  const note = (document.getElementById('fifoNoteInput').value || '').trim();
  const totalPlt = calcPalletInfo(currentFifoPlan.totalQty).cardLabel;
 
  const lines = [
  '📦 *CADANGAN PECAHAN FIFO (DO)*',
- '📅 Tarikh: ' + formatIsoToDisplayDMY(dateRaw),
- '',
- '🏷️ *Article:* ' + (g.article || '-'),
- '🧾 *Item Master:* ' + (g.itemMaster || '-')
+ '📅 Tarikh: ' + formatIsoToDisplayDMY(dateRaw)
  ];
+ if (doNo) {
+ lines.push('📄 *No. DO:* ' + doNo);
+ }
+ lines.push('');
+ lines.push('🏷️ *Article:* ' + (g.article || '-'));
+ lines.push('🧾 *Item Master:* ' + (g.itemMaster || '-'));
  if (g.description) lines.push('📐 *Spec:* ' + g.description);
  lines.push('📊 *Jumlah:* ' + formatNum(currentFifoPlan.totalQty) + ' roll (' + totalPlt + ')');
  lines.push('');
