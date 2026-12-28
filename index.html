@@ -2364,6 +2364,80 @@
  };
  }
 
+ // Format jumlah pallet fizikal & roll loose hasil penjumlahan per-lot
+ // (baki loose berlainan lot/article kekal berasingan — tidak bergabung jadi pallet maya)
+ function formatPhysicalPalletInfo(palletsRaw, looseRaw, totalRollsRaw) {
+ const pallets = Math.max(0, parseInt(palletsRaw, 10) || 0);
+ const rem = Math.max(0, parseInt(looseRaw, 10) || 0);
+ const totalRolls = totalRollsRaw !== undefined
+ ? Math.max(0, parseInt(totalRollsRaw, 10) || 0)
+ : (pallets * ROLLS_PER_PALLET + rem);
+ const isPartial = rem > 0;
+ const isUnderOne = pallets === 0 && rem > 0 && rem < ROLLS_PER_PALLET;
+
+ if (pallets === 0 && rem === 0) {
+ return {
+ pallets: 0,
+ rem: 0,
+ totalRolls: totalRolls,
+ isPartial: false,
+ isUnderOne: false,
+ compactHtml: '0 plt',
+ cardLabel: '0 pallet',
+ remarkText: ''
+ };
+ }
+ if (!isPartial) {
+ return {
+ pallets: pallets,
+ rem: 0,
+ totalRolls: totalRolls,
+ isPartial: false,
+ isUnderOne: false,
+ compactHtml: formatNum(pallets) + ' plt',
+ cardLabel: formatNum(pallets) + ' pallet',
+ remarkText: ''
+ };
+ }
+ if (isUnderOne) {
+ return {
+ pallets: 0,
+ rem: rem,
+ totalRolls: totalRolls,
+ isPartial: true,
+ isUnderOne: true,
+ compactHtml: '<span class="plt-warn-txt">&lt;1 plt (' + formatNum(rem) + 'r)</span>',
+ cardLabel: '< 1 pallet',
+ remarkText: '⚠️ Tak cukup 1 pallet (' + formatNum(rem) + '/22 roll • Loose)'
+ };
+ }
+ return {
+ pallets: pallets,
+ rem: rem,
+ totalRolls: totalRolls,
+ isPartial: true,
+ isUnderOne: false,
+ compactHtml: formatNum(pallets) + ' plt <span class="plt-warn-txt">+' + formatNum(rem) + 'r</span>',
+ cardLabel: formatNum(pallets) + ' plt +' + formatNum(rem) + 'r',
+ remarkText: '⚠️ ' + formatNum(pallets) + ' pallet penuh + ' + formatNum(rem) + ' roll loose'
+ };
+ }
+
+ // Kira Math.floor(balance / 22) dan balance % 22 bagi setiap lot aktif dahulu, kemudian jumlahkan
+ function calcPhysicalPalletSummary(lots) {
+ let pallets = 0;
+ let loose = 0;
+ let totalRolls = 0;
+ (Array.isArray(lots) ? lots : []).forEach(function(l) {
+ if (!l) return;
+ const bal = Math.max(0, parseInt(l.balance, 10) || 0);
+ totalRolls += bal;
+ pallets += Math.floor(bal / ROLLS_PER_PALLET);
+ loose += (bal % ROLLS_PER_PALLET);
+ });
+ return formatPhysicalPalletInfo(pallets, loose, totalRolls);
+ }
+
  function parseItemMasterSpec(itemMaster) {
  const clean = String(itemMaster || '').trim().toUpperCase();
  if (!clean) {
@@ -3460,7 +3534,9 @@
  const st = state.stats || {};
  const activeCount = st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length;
  const liveBal = st.totalLiveBalance !== undefined ? st.totalLiveBalance : 0;
- const pInfo = calcPalletInfo(liveBal);
+ const pInfo = state.activeLots.length
+ ? calcPhysicalPalletSummary(state.activeLots)
+ : calcPalletInfo(liveBal);
  const spec = document.getElementById('headerSummarySpec');
  if (spec) {
  spec.innerHTML = activeCount + ' Lot • ' + formatNum(liveBal) + ' Roll (' + pInfo.compactHtml + ')';
@@ -3540,7 +3616,7 @@
  function getItemMasterGroupsForArticle(article) {
  const map = {};
  state.activeLots.forEach(function(l) {
- if (l.article !== article) return;
+ if ((l.article || 'LAIN-LAIN') !== article) return;
  const imKey = String(l.itemMaster || '-').trim().toUpperCase() || '-';
  if (!map[imKey]) {
  map[imKey] = {
@@ -3548,15 +3624,21 @@
  description: l.description || '',
  lotCount: 0,
  balance: 0,
+ pallets: 0,
+ loose: 0,
  totalOut: 0,
  specialBalance: 0
  };
  }
+ const bal = parseInt(l.balance, 10) || 0;
+ const posBal = Math.max(0, bal);
  map[imKey].lotCount++;
- map[imKey].balance += (parseInt(l.balance, 10) || 0);
+ map[imKey].balance += bal;
+ map[imKey].pallets += Math.floor(posBal / ROLLS_PER_PALLET);
+ map[imKey].loose += (posBal % ROLLS_PER_PALLET);
  map[imKey].totalOut += (parseInt(l.totalOut, 10) || 0);
  if (l.isSpecial) {
- map[imKey].specialBalance += (parseInt(l.balance, 10) || 0);
+ map[imKey].specialBalance += bal;
  }
  });
  return Object.values(map).sort(function(a, b) {
@@ -3609,7 +3691,9 @@
  if (imGroups.length > 1) {
  const totalBal = imGroups.reduce(function(acc, g) { return acc + g.balance; }, 0);
  const totalLots = imGroups.reduce(function(acc, g) { return acc + g.lotCount; }, 0);
- const pAll = calcPalletInfo(totalBal);
+ const totalPlt = imGroups.reduce(function(acc, g) { return acc + g.pallets; }, 0);
+ const totalLoose = imGroups.reduce(function(acc, g) { return acc + g.loose; }, 0);
+ const pAll = formatPhysicalPalletInfo(totalPlt, totalLoose, totalBal);
  const allImChip = document.createElement('button');
  allImChip.type = 'button';
  allImChip.className = 'im-chip' + (selectedItemMasterFilter === 'ALL' ? ' active' : '');
@@ -3627,7 +3711,7 @@
 
  imGroups.forEach(function(g) {
  const parsed = parseItemMasterSpec(g.itemMaster);
- const pInfo = calcPalletInfo(g.balance);
+ const pInfo = formatPhysicalPalletInfo(g.pallets, g.loose, g.balance);
  const isActive = selectedItemMasterFilter === g.itemMaster;
  const holdTag = g.specialBalance > 0 ? (' • 🔒' + formatNum(g.specialBalance)) : '';
 
@@ -3683,9 +3767,12 @@
  const liveBal = st.totalLiveBalance || 0;
  const totIn = st.totalInActive || 0;
  const totOut = st.totalOutActive || 0;
+ const livePhysicalPallet = state.activeLots.length
+ ? calcPhysicalPalletSummary(state.activeLots)
+ : calcPalletInfo(liveBal);
 
  document.getElementById('kpiLiveBal').textContent = formatNum(liveBal);
- document.getElementById('kpiLivePallet').innerHTML = calcPalletInfo(liveBal).compactHtml;
+ document.getElementById('kpiLivePallet').innerHTML = livePhysicalPallet.compactHtml;
  document.getElementById('kpiLotCount').textContent = st.activeLotsCount !== undefined ? st.activeLotsCount : state.activeLots.length;
 
  document.getElementById('kpiTotalIn').textContent = formatNum(totIn);
@@ -3696,7 +3783,7 @@
 
  const collapsedSummaryEl = document.getElementById('kpiCollapsedSummary');
  if (collapsedSummaryEl) {
- collapsedSummaryEl.innerHTML = formatNum(liveBal) + ' roll • ' + calcPalletInfo(liveBal).compactHtml;
+ collapsedSummaryEl.innerHTML = formatNum(liveBal) + ' roll • ' + livePhysicalPallet.compactHtml;
  }
  applyKpiCollapseUI();
 
@@ -3704,17 +3791,26 @@
  if (hint) hint.textContent = selectedArticleFilter === 'ALL' ? 'Semua Article' : ('Tapisan: ' + selectedArticleFilter + ' (Tap semula)');
 
  const imCountByArticle = {};
+ const palletsByArticle = {};
  state.activeLots.forEach(function(l) {
  const art = l.article || 'LAIN-LAIN';
  if (!imCountByArticle[art]) imCountByArticle[art] = new Set();
  imCountByArticle[art].add(String(l.itemMaster || '-').trim().toUpperCase());
+
+ if (!palletsByArticle[art]) {
+ palletsByArticle[art] = { pallets: 0, loose: 0, rolls: 0 };
+ }
+ const posBal = Math.max(0, parseInt(l.balance, 10) || 0);
+ palletsByArticle[art].pallets += Math.floor(posBal / ROLLS_PER_PALLET);
+ palletsByArticle[art].loose += (posBal % ROLLS_PER_PALLET);
+ palletsByArticle[art].rolls += posBal;
  });
 
  const strip = document.getElementById('articleSummaryStrip');
  strip.innerHTML = '';
  const stripFrag = document.createDocumentFragment();
 
- const allPInfo = calcPalletInfo(liveBal);
+ const allPInfo = livePhysicalPallet;
  const allChip = document.createElement('button');
  allChip.type = 'button';
  allChip.className = 'art-chip' + (selectedArticleFilter === 'ALL' ? ' active' : '');
@@ -3735,7 +3831,10 @@
  const chip = document.createElement('button');
  chip.type = 'button';
  chip.className = 'art-chip' + (selectedArticleFilter === a.article ? ' active' : '');
- const pInfo = calcPalletInfo(a.balance);
+ const artP = palletsByArticle[a.article];
+ const pInfo = artP
+ ? formatPhysicalPalletInfo(artP.pallets, artP.loose, artP.rolls)
+ : calcPalletInfo(a.balance);
  const jenisCount = imCountByArticle[a.article] ? imCountByArticle[a.article].size : 0;
  const jenisSub = jenisCount > 1 ? (' • ' + jenisCount + ' jenis') : '';
  const specSub = (a.specialBalance > 0) ? (' • 🔒' + formatNum(a.specialBalance)) : '';
