@@ -5522,6 +5522,175 @@
  }
  }
 
+ function calcDraftPhysicalPalletSummary(rows) {
+ let pallets = 0;
+ let loose = 0;
+ let totalRolls = 0;
+ (Array.isArray(rows) ? rows : []).forEach(function(r) {
+ if (!r) return;
+ const qty = Math.max(0, parseInt(r.qtyOut, 10) || 0);
+ totalRolls += qty;
+ pallets += Math.floor(qty / ROLLS_PER_PALLET);
+ loose += (qty % ROLLS_PER_PALLET);
+ });
+ return formatPhysicalPalletInfo(pallets, loose, totalRolls);
+ }
+
+ function analyzeSharedDraftMix(rows) {
+ const specKeys = new Set();
+ const articles = [];
+ (Array.isArray(rows) ? rows : []).forEach(function(r) {
+ if (!r) return;
+ const art = String(r.article || '').trim().toUpperCase();
+ const im = String(r.itemMaster || '').trim().toUpperCase();
+ specKeys.add((art || '-') + '|' + im);
+ if (art && articles.indexOf(art) === -1) {
+ articles.push(art);
+ }
+ });
+ const itemTypeCount = specKeys.size;
+ const isMixed = itemTypeCount > 1 || articles.length > 1;
+ const labelText = isMixed
+ ? (itemTypeCount + ' jenis' + (articles.length ? (' • ' + articles.join(', ')) : ''))
+ : '';
+ return {
+ itemTypeCount: itemTypeCount,
+ articles: articles,
+ isMixed: isMixed,
+ labelText: labelText
+ };
+ }
+
+ function buildSharedDraftWhatsappText(groupKey) {
+ const rows = (state.draftDoList || []).filter(function(d) {
+ const key = d && d.doNo ? String(d.doNo).trim().toUpperCase() : '__EMPTY__';
+ return key === groupKey;
+ });
+ if (!rows.length) return '';
+
+ const dates = Array.from(new Set(rows.map(function(r) {
+ return String(r.dateDisplay || formatIsoToDisplayDMY(r.date) || '').trim();
+ }).filter(Boolean)));
+ const dateText = dates.length ? dates.join(', ') : '-';
+ const cleanDoNo = groupKey === '__EMPTY__' ? '' : String(groupKey || '').trim().toUpperCase();
+ const notes = Array.from(new Set(rows.map(function(r) { return String(r.note || '').trim(); }).filter(Boolean)));
+ const staffNames = Array.from(new Set(rows.map(function(r) {
+ return String(r.staffUpdated || r.staffCreated || '').trim().toUpperCase();
+ }).filter(Boolean)));
+ const staffLabel = state.staffName || (staffNames.length ? staffNames.join(', ') : '');
+
+ const totalPhysPallet = calcDraftPhysicalPalletSummary(rows);
+ const mixInfo = analyzeSharedDraftMix(rows);
+
+ const specGroupMap = {};
+ const specGroupOrder = [];
+ rows.forEach(function(r) {
+ const art = String(r.article || '-').trim().toUpperCase() || '-';
+ const im = String(r.itemMaster || '').trim().toUpperCase();
+ const key = art + '|' + im;
+ if (!specGroupMap[key]) {
+ specGroupMap[key] = {
+ article: art,
+ itemMaster: im,
+ rows: []
+ };
+ specGroupOrder.push(key);
+ }
+ specGroupMap[key].rows.push(r);
+ });
+
+ const specGroups = specGroupOrder.map(function(k) {
+ const g = specGroupMap[k];
+ g.rows.sort(function(a, b) { return compareLotNoAsc(a.lotNo, b.lotNo); });
+ return g;
+ });
+
+ const lines = [
+ '📦 *DRAF PENGELUARAN DO*',
+ '📅 Tarikh: ' + dateText
+ ];
+ if (cleanDoNo) {
+ lines.push('📄 *No. DO:* ' + cleanDoNo);
+ }
+ if (mixInfo.isMixed) {
+ lines.push('🔀 *Muatan:* ' + mixInfo.labelText);
+ }
+
+ if (specGroups.length === 1) {
+ const g = specGroups[0];
+ lines.push('');
+ lines.push('🏷️ *Article:* ' + (g.article || '-'));
+ if (g.itemMaster) {
+ lines.push('🧾 *Item Master:* ' + g.itemMaster);
+ }
+ lines.push('');
+ lines.push('*Pecahan Lot (' + g.rows.length + ' Lot):*');
+ g.rows.forEach(function(r, idx) {
+ const qty = Math.max(0, parseInt(r.qtyOut, 10) || 0);
+ const pltLbl = calcPalletInfo(qty).cardLabel;
+ const locTag = r.location ? (' [' + r.location + ']') : '';
+ const jenisTag = r.jenis === 'PELARASAN' ? ' [PELARASAN]' : '';
+ lines.push((idx + 1) + '. *' + r.lotNo + '*' + locTag + ' — *' + formatNum(qty) + ' roll* (' + pltLbl + ')' + jenisTag);
+ });
+ } else {
+ specGroups.forEach(function(g, gIdx) {
+ const subPlt = calcDraftPhysicalPalletSummary(g.rows);
+ const headerLabel = g.itemMaster ? (g.article + ' • ' + g.itemMaster) : g.article;
+ lines.push('');
+ lines.push('*' + (gIdx + 1) + ') ' + headerLabel + '* (' + formatNum(subPlt.totalRolls) + ' roll • ' + subPlt.cardLabel + ')');
+ g.rows.forEach(function(r, idx) {
+ const qty = Math.max(0, parseInt(r.qtyOut, 10) || 0);
+ const pltLbl = calcPalletInfo(qty).cardLabel;
+ const locTag = r.location ? (' [' + r.location + ']') : '';
+ const jenisTag = r.jenis === 'PELARASAN' ? ' [PELARASAN]' : '';
+ lines.push((idx + 1) + '. *' + r.lotNo + '*' + locTag + ' — *' + formatNum(qty) + ' roll* (' + pltLbl + ')' + jenisTag);
+ });
+ });
+ }
+
+ lines.push('');
+ lines.push('📊 *Jumlah Keseluruhan:* ' + formatNum(totalPhysPallet.totalRolls) + ' roll (' + totalPhysPallet.cardLabel + ')');
+
+ if (notes.length) {
+ lines.push('📝 Catatan: ' + notes.join(' | '));
+ }
+ if (staffLabel) {
+ lines.push('👤 Staff: ' + staffLabel);
+ }
+
+ return lines.join('\n');
+ }
+
+ async function copySharedDraftText(groupKey) {
+ const text = buildSharedDraftWhatsappText(groupKey);
+ if (!text) {
+ triggerFeedback('error');
+ showToast('Tiada maklumat Draf DO untuk disalin');
+ return;
+ }
+ await copyTextToClipboard(text);
+ triggerFeedback('tick');
+ showToast('✓ Teks Draf DO disalin untuk dikongsi');
+ }
+
+ function shareSharedDraftToWhatsapp(groupKey) {
+ const text = buildSharedDraftWhatsappText(groupKey);
+ if (!text) {
+ triggerFeedback('error');
+ showToast('Tiada maklumat Draf DO untuk dikongsi');
+ return;
+ }
+ triggerFeedback('tick');
+ const waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+ const a = document.createElement('a');
+ a.href = waUrl;
+ a.target = '_blank';
+ a.rel = 'noopener noreferrer';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ }
+
  function renderSharedDraftList() {
  const card = document.getElementById('sharedDraftCard');
  const listEl = document.getElementById('sharedDraftList');
@@ -5560,8 +5729,9 @@
  const rows = groupMap[gKey];
  const first = rows[0];
  const labelDo = gKey === '__EMPTY__' ? 'TANPA NO. DO' : ('DO: ' + gKey);
- const groupTotal = rows.reduce(function(acc, r) { return acc + (parseInt(r.qtyOut, 10) || 0); }, 0);
- const pInfo = calcPalletInfo(groupTotal);
+ const pInfo = calcDraftPhysicalPalletSummary(rows);
+ const groupTotal = pInfo.totalRolls;
+ const mixInfo = analyzeSharedDraftMix(rows);
 
  const trucks = Array.from(new Set(rows.map(function(r) { return r.truckNo || ''; }).filter(Boolean)));
  const seals = Array.from(new Set(rows.map(function(r) { return r.sealNo || ''; }).filter(Boolean)));
@@ -5571,6 +5741,10 @@
  const gCard = document.createElement('div');
  gCard.className = 'draft-group-card';
 
+ const mixedBadgeHtml = mixInfo.isMixed
+ ? '<div style="margin-top:4px;"><span class="pill pill-aktif">📦 ' + escapeHtml(mixInfo.labelText) + '</span></div>'
+ : '';
+
  const transportHtml = (trucks.length || seals.length)
  ? ('<br>' + (trucks.length ? '🚚 <b class="mono">' + escapeHtml(trucks.join(', ')) + '</b>' : '') + (trucks.length && seals.length ? ' • ' : '') + (seals.length ? '🔐 <b class="mono">' + escapeHtml(seals.join(', ')) + '</b>' : ''))
  : '<br><span style="color:var(--amber-text); font-weight:700;">⚠️ No. Lori belum diisi</span>';
@@ -5579,6 +5753,7 @@
  '<div class="draft-group-head">' +
  '<div style="min-width:0; flex:1;">' +
  '<div class="draft-group-do mono">📄 ' + escapeHtml(labelDo) + '</div>' +
+ mixedBadgeHtml +
  '<div class="draft-group-meta">' +
  '📅 <b>' + escapeHtml(first.dateDisplay || first.date || '-') + '</b> • ' + rows.length + ' baris • 👤 ' + escapeHtml(staffTag) +
  transportHtml +
@@ -5595,6 +5770,8 @@
 
  const rowsWrap = document.createElement('div');
  rows.forEach(function(r) {
+ const specCode = parseItemMasterSpec(r.itemMaster).specCode;
+ const hasSpecCode = !!(specCode && specCode !== '-');
  const sub = document.createElement('div');
  sub.className = 'draft-sub-row';
  sub.innerHTML =
@@ -5602,7 +5779,11 @@
  '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
  '<span class="pill ' + (r.jenis === 'PELARASAN' ? 'pill-pelarasan' : 'pill-keluar') + '">' + escapeHtml(r.jenis) + '</span>' +
  '<span class="mono" style="font-weight:900; font-size:13px;">' + escapeHtml(r.lotNo) + '</span>' +
- '<span style="font-size:11px; color:var(--text-muted); font-weight:700;">' + escapeHtml(r.article) + (r.location ? (' • ' + escapeHtml(r.location)) : '') + '</span>' +
+ '</div>' +
+ '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:3px; font-size:11px; color:var(--text-muted); font-weight:700;">' +
+ '<span style="color:var(--text); font-weight:800;">' + escapeHtml(r.article || '-') + '</span>' +
+ (hasSpecCode ? '<span class="pill pill-aktif mono" style="font-size:10px; padding:1px 6px;">' + escapeHtml(specCode) + '</span>' : '') +
+ (r.location ? ('<span>• ' + escapeHtml(r.location) + '</span>') : '') +
  '</div>' +
  '</div>' +
  '<div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">' +
@@ -5619,6 +5800,25 @@
  rowsWrap.appendChild(sub);
  });
  gCard.appendChild(rowsWrap);
+
+ const shareRow = document.createElement('div');
+ shareRow.className = 'fifo-share-bar';
+
+ const copyDraftBtn = document.createElement('button');
+ copyDraftBtn.type = 'button';
+ copyDraftBtn.className = 'chip-copy-fifo';
+ copyDraftBtn.textContent = '📋 Salin Teks';
+ copyDraftBtn.onclick = function() { copySharedDraftText(gKey); };
+
+ const waDraftBtn = document.createElement('button');
+ waDraftBtn.type = 'button';
+ waDraftBtn.className = 'chip-wa';
+ waDraftBtn.textContent = '💬 Kongsi WhatsApp';
+ waDraftBtn.onclick = function() { shareSharedDraftToWhatsapp(gKey); };
+
+ shareRow.appendChild(copyDraftBtn);
+ shareRow.appendChild(waDraftBtn);
+ gCard.appendChild(shareRow);
 
  const actRow = document.createElement('div');
  actRow.className = 'draft-group-actions';
